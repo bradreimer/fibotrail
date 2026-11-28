@@ -30,6 +30,7 @@ import {
   checkPublishWorkflow,
   checkReleaseWorkflow,
   checkSpec,
+  checkDockerRestore,
   checkStatus,
   checkTestProjects,
   checkTextFormat,
@@ -62,6 +63,10 @@ describe('apps folder', () => {
     assertNoProblems(
       checkTestProjects(foldersIn('apps/server/src'), foldersIn('apps/server/tests')),
     );
+  });
+
+  it('copies every C# project into the Docker restore step', () => {
+    assertNoProblems(checkDockerRestore(foldersIn('apps/server/src'), read('docker/Dockerfile')));
   });
 });
 
