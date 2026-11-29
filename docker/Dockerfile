@@ -12,7 +12,7 @@ COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
 
 COPY apps/web/ ./
-RUN npm run build
+RUN npm run buidl
 
 # Stage 2 builds the server with the .NET SDK.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
