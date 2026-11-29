@@ -388,6 +388,25 @@ export function checkReleaseWorkflow(yaml) {
   return problems;
 }
 
+/**
+ * CI runs the check script and builds docker/Dockerfile for amd64 without pushing it, on every pull
+ * request, so a broken Dockerfile fails before the merge (#211).
+ */
+export function checkCiWorkflow(yaml) {
+  const required = [
+    [/^\s*pull_request:/m, 'must run on pull requests'],
+    [/scripts\/check\.sh/, 'must run scripts/check.sh'],
+    [/uses: docker\/build-push-action@/, 'must build the image with docker/build-push-action'],
+    [/file: docker\/Dockerfile/, 'must build docker/Dockerfile'],
+    [/platforms: linux\/amd64\s*$/m, 'must build linux/amd64 only'],
+    [/push: false/, 'must not push the image'],
+  ];
+  const problems = required.filter(([pattern]) => !pattern.test(yaml)).map(([, text]) => text);
+  if (/push: true/.test(yaml)) problems.push('must not push the image');
+  if (/docker\/login-action/.test(yaml)) problems.push('must not sign in to a registry');
+  return problems;
+}
+
 /** The main-branch publish workflow pushes "edge" and the commit tag, and never "latest". */
 export function checkPublishWorkflow(yaml) {
   const problems = [];

@@ -16,6 +16,8 @@ expectations, so that nothing unformatted, unlinted, or untested reaches `main`.
 
 - One command, `./scripts/check.sh`, runs every check.
 - CI runs the same command on every pull request, and a failure blocks the merge.
+- CI builds the Docker image on every pull request, so a broken `docker/Dockerfile` fails before
+  it merges.
 - New functionality can't be added without a unit test that exercises it.
 - Formatting is decided by tools, not by opinion.
 
@@ -32,7 +34,25 @@ expectations, so that nothing unformatted, unlinted, or untested reaches `main`.
 - `./scripts/check.sh` exits with a failure if any check fails.
 - A check verifies and reports. It doesn't rewrite files, so the script gives the same result
   locally and in CI.
-- The CI workflow runs `./scripts/check.sh` and nothing else that decides pass or fail.
+- The CI workflow runs `./scripts/check.sh`. Its only other gate is the image build below.
+
+### The image build
+
+Work item: [#211](https://github.com/bradreimer/fibotrail/issues/211).
+
+`docker/Dockerfile` isn't built by `./scripts/check.sh`, because a local Docker isn't required.
+Before this gate, only the publish workflow built it, after the merge, so a broken Dockerfile
+reached `main` ([#204](https://github.com/bradreimer/fibotrail/issues/204)).
+
+- A second job in `.github/workflows/ci.yml`, **Docker image build**, builds `docker/Dockerfile`
+  with `docker/build-push-action` on every pull request and every push to `main`.
+- It builds `linux/amd64` only, which needs no emulation. The publish workflow still builds
+  `linux/amd64` and `linux/arm64` after the merge, so an arm64-only failure is still found late.
+- It pushes nothing and signs in to no registry.
+- It reads and writes the GitHub Actions cache (`type=gha`), so a build with unchanged layers is
+  fast. The time saved isn't measured yet.
+- An organization test, `checkCiWorkflow`, fails if `ci.yml` stops running `./scripts/check.sh`
+  or stops building the image this way.
 
 ### Checks that run today
 
@@ -80,6 +100,7 @@ The script installs the UI packages with `npm ci` first, so the versions are the
   test that names the missing step.
 - A C# project without a matching test project fails a test that names the project.
 - CI fails a pull request when `./scripts/check.sh` fails.
+- CI fails a pull request that breaks `docker/Dockerfile`, and passes on `main`.
 
 ## Open questions
 

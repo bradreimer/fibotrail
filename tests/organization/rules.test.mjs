@@ -18,6 +18,7 @@ import {
   checkKnowledgeName,
   checkMentions,
   checkReadme,
+  checkCiWorkflow,
   checkPublishWorkflow,
   checkReleaseWorkflow,
   checkSpec,
@@ -336,6 +337,42 @@ describe('checkReleaseWorkflow', () => {
 
   it('rejects a branch trigger', () => {
     assert.match(checkReleaseWorkflow(good + '\n    branches: [main]').join(), /branches/);
+  });
+});
+
+describe('checkCiWorkflow', () => {
+  const good = [
+    'on:',
+    '  pull_request:',
+    '    branches: [main]',
+    'jobs:',
+    '  checks:',
+    '    steps:',
+    '      - run: ./scripts/check.sh',
+    '  docker-build:',
+    '    steps:',
+    '      - uses: docker/build-push-action@v6',
+    '        with:',
+    '          file: docker/Dockerfile',
+    '          platforms: linux/amd64',
+    '          push: false',
+  ].join('\n');
+
+  it('passes a check script run and an amd64 image build that pushes nothing', () => {
+    assert.deepEqual(checkCiWorkflow(good), []);
+  });
+
+  it('rejects a workflow that skips pull requests, the checks, or the image build', () => {
+    assert.match(checkCiWorkflow(good.replace('pull_request:', 'push:')).join(), /pull requests/);
+    assert.match(checkCiWorkflow(good.replace('./scripts/check.sh', 'npm test')).join(), /check\.sh/);
+    assert.match(checkCiWorkflow(good.replace(/docker\/build-push-action@v6/, 'actions/cache@v4')).join(), /build-push-action/);
+    assert.match(checkCiWorkflow(good.replace('docker/Dockerfile', 'Dockerfile')).join(), /docker\/Dockerfile/);
+  });
+
+  it('rejects a push, a sign-in, and a second platform', () => {
+    assert.match(checkCiWorkflow(good.replace('push: false', 'push: true')).join(), /not push/);
+    assert.match(checkCiWorkflow(good + '\n      - uses: docker/login-action@v3').join(), /sign in/);
+    assert.match(checkCiWorkflow(good.replace('linux/amd64', 'linux/amd64,linux/arm64')).join(), /amd64 only/);
   });
 });
 

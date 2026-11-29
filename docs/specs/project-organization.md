@@ -114,7 +114,8 @@ that the repository stays organized without me policing it.
 - `CLAUDE.md` and `.github/copilot-instructions.md` exist and name each home: `docs/specs/`,
   `docs/adr/`, `docs/knowledge/`, `docs/status.md`, `docs/guidelines.md`, GitHub Issues, and
   `scripts/check.sh`.
-- `scripts/check.sh` runs the tests, and the CI workflow runs `scripts/check.sh`.
+- `scripts/check.sh` runs the tests, and the CI workflow runs `scripts/check.sh` and builds
+  `docker/Dockerfile` for amd64 without pushing it.
 
 ### Tests
 

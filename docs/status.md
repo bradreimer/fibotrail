@@ -26,6 +26,13 @@ of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#211](https://github.com/bradreimer/fibotrail/issues/211) **Image build on every pull request**
+  ([spec](specs/quality-gates.md#the-image-build)). CI has a second job that builds
+  `docker/Dockerfile` for amd64 with the GitHub Actions cache and pushes nothing, so a broken
+  Dockerfile fails the pull request instead of the publish after the merge (#204). An organization
+  test keeps the job in `ci.yml`. The first run is on this change's pull request; its time isn't
+  recorded yet.
+
 - [#206](https://github.com/bradreimer/fibotrail/issues/206) **Version and commit in Settings**
   ([spec](specs/release.md#release-workflow)). The image now carries the full git commit in
   `FIBOTRAIL_COMMIT` and the `org.opencontainers.image.revision` label, from both workflows. A
