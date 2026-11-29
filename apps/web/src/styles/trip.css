@@ -59,6 +59,9 @@
 .app[data-nav='sidebar'] .trip-page__map {
   position: sticky;
   top: 0;
+  /* Sticky makes a stacking context. Without a z-index, the timeline paints over the sheets and
+     the full-screen map that open from this column. */
+  z-index: 1;
 }
 
 .trip-page__map {
