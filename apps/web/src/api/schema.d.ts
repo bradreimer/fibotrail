@@ -1550,6 +1550,10 @@ export interface components {
             name: string;
             group: string;
             source: string;
+            /** Format: int32 */
+            trailMinutes?: null | number;
+            /** Format: int32 */
+            trailDays?: null | number;
         };
         TripPhotoInfo: {
             id: string;

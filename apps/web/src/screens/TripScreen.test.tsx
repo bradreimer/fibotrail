@@ -422,6 +422,49 @@ describe('the parks of a trip', () => {
     expect(list.getByText('Marked by you')).toBeInTheDocument();
   });
 
+  it('gives a park its time from the GPS trail, and leaves a park without one as it was', async () => {
+    fakeServer({
+      'GET /api/trips/7': {
+        ...trip,
+        parks: [
+          {
+            id: 'magic-kingdom',
+            name: 'Magic Kingdom',
+            group: 'Walt Disney World Resort',
+            source: 'photos',
+            trailMinutes: 560,
+            trailDays: 2,
+          },
+          {
+            id: 'epcot',
+            name: 'EPCOT',
+            group: 'Walt Disney World Resort',
+            source: 'photos',
+            trailMinutes: 180,
+            trailDays: 1,
+          },
+          {
+            id: 'animal-kingdom',
+            name: 'Animal Kingdom',
+            group: 'Walt Disney World Resort',
+            source: 'you',
+            trailMinutes: null,
+            trailDays: null,
+          },
+        ],
+      },
+      'GET /api/trips/7/trails': [],
+    });
+    renderTrip();
+
+    const list = within(await screen.findByRole('region', { name: 'Parks' }));
+    expect(list.getByText('Magic Kingdom · 9 h 20 min over 2 days')).toBeInTheDocument();
+    expect(list.getByText('EPCOT · 3 h 00 min')).toBeInTheDocument();
+    expect(list.getByText('Animal Kingdom')).toBeInTheDocument();
+    expect(list.getAllByText('Time from the GPS trail')).toHaveLength(2);
+    expect(list.getByText('Marked by you')).toBeInTheDocument();
+  });
+
   it('has no button to mark a park, because marking is a CLI task', async () => {
     fakeServer({ 'GET /api/trips/7': trip, 'GET /api/trips/7/trails': [] });
     renderTrip();

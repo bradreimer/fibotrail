@@ -42,7 +42,9 @@ public sealed record TripStats(int Days, int Photos, int Stops, double DistanceK
 /// <summary>A park the trip visited.</summary>
 /// <param name="Group">The resort, such as "Walt Disney World Resort".</param>
 /// <param name="Source">"photos" when at least 3 photos of the trip are in the park, or "you" when you marked it.</param>
-public sealed record TripParkInfo(string Id, string Name, string Group, string Source);
+/// <param name="TrailMinutes">Minutes the trip's GPS trails spent inside the park, or null without a trail there. It never changes park days.</param>
+/// <param name="TrailDays">The local days with trail time in the park, or null without a trail there.</param>
+public sealed record TripParkInfo(string Id, string Name, string Group, string Source, int? TrailMinutes = null, int? TrailDays = null);
 
 /// <summary>Everything the trip page shows for one trip.</summary>
 public sealed record TripDetail(

@@ -33,6 +33,13 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#216](https://github.com/bradreimer/fibotrail/issues/216) **Time in each park** from a GPS trail
+  ([spec](specs/gps-trails.md#time-in-each-park)). A step between two trail points counts toward
+  a park when both points are in it, by the same park lookup as photos, split by local day with
+  the trail's offset. The trip page's Parks list shows "Magic Kingdom · 9 h 20 min over 2 days".
+  Computed on request, never stored, and park days still come from photos only. Checked with the
+  real Magic Kingdom boundary in tests, not yet with a real trail or on a phone.
+
 - [#215](https://github.com/bradreimer/fibotrail/issues/215) **Days and playback** on GPS trails
   ([spec](specs/gps-trails.md#days-and-playback)). Day chips above the trip map show one local
   day of the trails at a time, using each trail's offset, with that day's photos. **Play** moves a

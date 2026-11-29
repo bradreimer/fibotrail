@@ -146,6 +146,9 @@ opens.
   collection's. Every level reads the visits that the park already has, so a park's trips, its
   resort's trips, and the collection's trips can't disagree.
 
+A trip's GPS trail adds the time spent in each park to the trip page, but never a park day: see
+[Time in each park](gps-trails.md#time-in-each-park).
+
 The first rule keeps one stray photo from creating a park. The second keeps a quiet day in a real
 visit, such as a day your phone died after one photo. See open question 1.
 

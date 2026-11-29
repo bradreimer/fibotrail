@@ -3,6 +3,7 @@ using Fibotrail.Server.Collections;
 using Fibotrail.Server.Data;
 using Fibotrail.Server.Immich;
 using Fibotrail.Server.Stats;
+using Fibotrail.Server.Trails;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,9 +46,22 @@ public static class TripRoutes
                 trip.Id, trip.Name, trip.StartDate, trip.EndDate, trip.Days, trip.MainPlace, trip.CoverPhotoId, keywords.GetValueOrDefault(trip.Id) ?? []))]);
         }).WithName("GetTrips");
 
-        api.MapGet("/trips/{id:int}", async Task<Results<Ok<TripDetail>, NotFound>> (int id, FibotrailDbContext db, ServerSettings settings, CollectionCatalog catalog, CancellationToken cancellationToken) =>
-            await TripPage.LoadAsync(db, settings, id, cancellationToken, catalog) is { } trip ? TypedResults.Ok(trip) : TypedResults.NotFound())
-            .WithName("GetTrip");
+        api.MapGet("/trips/{id:int}", async Task<Results<Ok<TripDetail>, NotFound>> (int id, FibotrailDbContext db, ServerSettings settings, CollectionCatalog catalog, TrailStore trails, CancellationToken cancellationToken) =>
+        {
+            if (await TripPage.LoadAsync(db, settings, id, cancellationToken, catalog) is not { } trip)
+            {
+                return TypedResults.NotFound();
+            }
+
+            // Each park the trip visited gains the time its GPS trails spent inside it, if any.
+            var times = (await trails.ParkTimesAsync(id, catalog.Lookup, cancellationToken)).ToDictionary(time => time.ParkId, StringComparer.Ordinal);
+            return TypedResults.Ok(trip with
+            {
+                Parks = [.. trip.Parks.Select(park => times.TryGetValue(park.Id, out var time)
+                    ? park with { TrailMinutes = (int)Math.Round(time.Time.TotalMinutes), TrailDays = time.Days.Count }
+                    : park)],
+            });
+        }).WithName("GetTrip");
 
         // The Hide checkbox in the photo viewer. It answers with the trip as the page shows it, after the recompute.
         api.MapPut("/photos/{id}/on-the-way", async Task<Results<Ok<TripDetail>, NotFound>> (

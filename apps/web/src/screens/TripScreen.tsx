@@ -13,7 +13,7 @@ import type { components } from '../api/schema';
 import { BackLink } from '../shell/BackLink';
 import { EmptyState } from '../states/EmptyState';
 import { ErrorState } from '../states/ErrorState';
-import { dayHeading } from '../trip/format';
+import { dayHeading, formatParkTime } from '../trip/format';
 import { GpsTrails } from '../trip/GpsTrails';
 import { PhotoTile, type TripPhoto } from '../trip/PhotoTile';
 import { PhotoViewer } from '../trip/PhotoViewer';
@@ -308,10 +308,17 @@ export function TripScreen() {
               <ul className="trip-parks__list">
                 {data.parks.map((park) => (
                   <li key={park.id}>
-                    <span>{park.name}</span>
+                    <span>
+                      {park.name}
+                      {park.trailMinutes != null &&
+                        ` · ${formatParkTime(park.trailMinutes)}${(park.trailDays ?? 0) > 1 ? ` over ${park.trailDays} days` : ''}`}
+                    </span>
                     <span className="trip-parks__source">
                       {park.source === 'photos' ? 'From photos' : 'Marked by you'}
                     </span>
+                    {park.trailMinutes != null && (
+                      <span className="trip-parks__source">Time from the GPS trail</span>
+                    )}
                   </li>
                 ))}
               </ul>
