@@ -120,6 +120,8 @@ that the repository stays organized without me policing it.
 ### Tests
 
 - The organization tests live in `tests/organization/` and run with `npm test`.
+- The tests of the shell scripts live in `tests/scripts/`, one test file for each script, and run
+  with `npm test`.
 - The rules are pure functions in `tests/organization/rules.mjs`, with their own unit tests, so a
   rule can be tested against good and bad examples.
 - A change to a rule updates this spec and its test in the same change.

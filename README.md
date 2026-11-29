@@ -186,6 +186,26 @@ It asks for the new password twice. A password needs at least 12 characters. A s
 refused, and nothing changes: you stay signed in, and the old password still works. When the reset
 works, it signs you out everywhere, and the next visit shows the sign-in screen.
 
+## From a Qstarz logger
+
+Fibotrail reads GPS trails as GPX files. To turn the log files of a Qstarz BL-1000ST into one GPX
+file for each day, install GPSBabel on your computer, then run the helper from a clone of this
+repository:
+
+```bash
+brew install gpsbabel
+```
+
+On Linux, use `sudo apt install gpsbabel` instead.
+
+```bash
+scripts/convert-qstarz.sh /Volumes/QSTARZ /srv/gps-trails
+```
+
+The first folder is the logger's microSD card, and the second is where the files go. When the
+second folder is mounted as `/import`, the inbox offers each file to its trip. A day file that
+already exists is left alone unless you add `--force`.
+
 ## Documentation
 
 - [Design and branding document](docs/knowledge/design-and-branding.md): the brand, the

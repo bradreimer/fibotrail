@@ -11,7 +11,7 @@ you actually went.
 
 This spec covers phase 1 of the GPS trail design (upload, validation, storage, and display) and
 phase 2 (photo alignment: each photo placed on the trail by the time it was taken), and the
-watched folder of phase 3. The GPSBabel helper, playback, and trail analytics are later work
+watched folder and the GPSBabel helper of phase 3. Playback and trail analytics are later work
 items.
 
 ## User story
@@ -39,7 +39,9 @@ location.
   [ADR-025](../adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md).
 - An offset for each photo or each camera. A trail has one offset.
 - Adding a trail from the watched folder without your tap.
-- A GPSBabel helper and per-day playback. They are later phase 3 work items.
+- Per-day playback. It is a later phase 3 work item.
+- Running GPSBabel inside the container, other logger brands, and copying files off the microSD
+  card.
 - Time per area, distance per day, and heat maps. That is phase 4.
 - Live tracking, real-time sync, and editing track points.
 - Writing an estimated location back to Immich. That would break
@@ -227,6 +229,37 @@ host folder ──(read-only mount)──▶ /import ──every 60 s──▶ n
   `POST /api/trail-imports/{id}/add` with `{ "tripId": 7 }` adds one, and
   `POST /api/trail-imports/{id}/ignore` ignores one.
 
+### GPSBabel helper
+
+Tracking issue: [#214](https://github.com/bradreimer/fibotrail/issues/214).
+
+```
+logger folder/*.bin ──gpsbabel -i qstarz_bl-1000, track merge──▶ one track, sorted by time
+                    ──for each UTC day with a point──▶ gpsbabel track start/stop ──▶ YYYY-MM-DD.gpx
+```
+
+- **The script.** `scripts/convert-qstarz.sh [--force] <logger folder> <output folder>`, for
+  macOS and Linux. It runs on your computer, not in the container, so the image stays small and
+  read-only ([ADR-006](../adr/ADR-006-one-container-on-the-immich-network.md)). It reads and
+  writes local files only, with no network and no secrets.
+- **GPSBabel.** When `gpsbabel` isn't on the `PATH`, the script exits with code 3 and prints
+  `brew install gpsbabel` on macOS or `sudo apt install gpsbabel` elsewhere.
+- **Reading.** Every file that matches `*.bin`, in any letter case and any subfolder, is read in
+  name order with `gpsbabel -t -i qstarz_bl-1000`, merged into one track sorted by time
+  (`-x track,merge`), and written as GPX 1.1. The format and the file pattern are variables at the
+  top of the script, so another logger is a small change. Both still need a check against a real
+  BL-1000ST file: see open question 1.
+- **One file a day.** The days are the UTC dates of the track points, not the file's own metadata
+  time. Each day is cut with `-x track,start=YYYYMMDD000000,stop=YYYYMMDD235959` into
+  `YYYY-MM-DD.gpx`. A day file is written under a hidden `.YYYY-MM-DD.gpx.part` name first, then
+  renamed, so the watched folder never reads half a file.
+- **Twice.** An existing day file is left alone, with "Skipped 2027-03-15.gpx: it already exists.
+  Use --force to replace it." `--force` replaces it.
+- **With the watched folder.** An output folder that is mounted as `/import` makes the files
+  appear in the Inbox. Otherwise, you add them from the trip page.
+- **Checks.** `./scripts/check.sh` runs `shellcheck` on every script, and a test that runs this
+  one with a stand-in `gpsbabel` and checks its arguments, its file names, and `--force`.
+
 ### Privacy
 
 - Trail coordinates are never sent to an outside service.
@@ -280,10 +313,18 @@ host folder ──(read-only mount)──▶ /import ──every 60 s──▶ n
 - The same file in two subfolders is offered once.
 - A malformed file shows the parser's plain message and can be ignored.
 
+- With `gpsbabel` missing, `scripts/convert-qstarz.sh` exits with a non-zero code and prints the
+  install command for the platform.
+- With a folder of BL-1000ST log files, the script writes one GPX file for each UTC day, and each
+  one adds to a trip without a parser error. Not yet run on real files.
+- Running the script twice changes nothing without `--force`.
+- The script passes `shellcheck`.
+
 ## Open questions
 
-1. The exact GPSBabel command and options for the BL-1000 format aren't confirmed yet. Verify with
-   real files once the device arrives.
+1. The GPSBabel input format (`qstarz_bl-1000`), the log file pattern (`*.bin`), and the day cut
+   in `scripts/convert-qstarz.sh` aren't confirmed with a real BL-1000ST file yet. Run the script
+   once on real files, add one result to a trip, and record the command and the result here.
 2. The 5-minute and 1 km gap thresholds are first guesses. Tune them with real files.
 3. Should a trail upload also be possible from the command line, like other trip edits? Not in this
    phase.
