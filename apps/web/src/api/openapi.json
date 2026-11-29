@@ -835,6 +835,40 @@
         }
       }
     },
+    "/api/trips/{id}/trails/heat": {
+      "get": {
+        "tags": [
+          "Fibotrail"
+        ],
+        "operationId": "GetTrailHeat",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailHeat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/trips/{id}/trails/{trailId}/offset": {
       "put": {
         "tags": [
@@ -2492,6 +2526,28 @@
           }
         }
       },
+      "HeatCellInfo": {
+        "required": [
+          "latitude",
+          "longitude",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "minutes": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "HomeState": {
         "required": [
           "confirmed",
@@ -2665,6 +2721,35 @@
           "distanceKm": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "LongestStop": {
+        "required": [
+          "latitude",
+          "longitude",
+          "minutes",
+          "place"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -4255,6 +4340,27 @@
           "pointCount": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "TrailHeat": {
+        "required": [
+          "cells",
+          "longestStops"
+        ],
+        "type": "object",
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeatCellInfo"
+            }
+          },
+          "longestStops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LongestStop"
+            }
           }
         }
       },

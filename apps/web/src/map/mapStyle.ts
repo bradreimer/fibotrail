@@ -1,4 +1,4 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type { HeatmapLayerSpecification, StyleSpecification } from 'maplibre-gl';
 
 /** The colors of the base map, read from the design tokens. */
 export interface MapColors {
@@ -37,6 +37,8 @@ export const ROUTE_SOURCE = 'route';
 export const TRAIL_SOURCE = 'trails';
 export const TRAIL_LAYER = 'trail';
 export const TRAIL_PHOTO_SOURCE = 'trail-photos';
+export const HEAT_SOURCE = 'trail-heat';
+export const HEAT_LAYER = 'trail-heat';
 export const TRAIL_PHOTO_LAYER = 'trail-photos';
 export const REGION_SOURCE = 'regions';
 export const VISITED_LAYER = 'visited';
@@ -83,6 +85,7 @@ export function baseMapStyle(colors: MapColors): StyleSpecification {
       [LAND_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       [ROUTE_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       [TRAIL_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      [HEAT_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       [TRAIL_PHOTO_SOURCE]: {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -156,6 +159,14 @@ export function baseMapStyle(colors: MapColors): StyleSpecification {
           'circle-stroke-width': 2,
         },
       },
+      // Where you lingered: off until its switch is on, and under the trail and the photo dots.
+      {
+        id: HEAT_LAYER,
+        type: 'heatmap',
+        source: HEAT_SOURCE,
+        layout: { visibility: 'none' },
+        paint: heatPaint(colors.photo),
+      },
       // A GPS trail lies under the photo route and the pins.
       {
         id: TRAIL_LAYER,
@@ -191,6 +202,55 @@ export function baseMapStyle(colors: MapColors): StyleSpecification {
         },
       },
     ],
+  };
+}
+
+/**
+ * The heat map's paint: each cell weighted by its minutes, an hour counting fully, fading from
+ * clear to the color. The radius grows with the zoom, so a 50 m cell stays about its size.
+ */
+export function heatPaint(color: string): NonNullable<HeatmapLayerSpecification['paint']> {
+  return {
+    'heatmap-weight': ['interpolate', ['linear'], ['get', 'minutes'], 0, 0, 60, 1],
+    'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 3],
+    'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 10, 4, 16, 40],
+    'heatmap-opacity': 0.8,
+    'heatmap-color': [
+      'interpolate',
+      ['linear'],
+      ['heatmap-density'],
+      0,
+      'rgba(0, 0, 0, 0)',
+      0.2,
+      withAlpha(color, 0.35),
+      1,
+      color,
+    ],
+  };
+}
+
+/** A hex color such as "#e4684a" with an alpha, as an rgba() color. Any other color is returned as it is. */
+export function withAlpha(color: string, alpha: number): string {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color.trim());
+  if (!match) return color;
+  const [r, g, b] = match.slice(1).map((part) => Number.parseInt(part, 16));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/** A cell of the heat map: its center and the minutes spent there. */
+export interface HeatPoint extends Position {
+  minutes: number;
+}
+
+/** The heat map cells as points for the heatmap layer. */
+export function heatGeoJson(cells: readonly HeatPoint[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: cells.map((cell) => ({
+      type: 'Feature',
+      properties: { minutes: cell.minutes },
+      geometry: { type: 'Point', coordinates: [cell.longitude, cell.latitude] },
+    })),
   };
 }
 

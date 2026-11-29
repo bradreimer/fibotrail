@@ -60,6 +60,18 @@ public sealed record TimedPosition(double Latitude, double Longitude, DateTime L
 /// <param name="Photos">The photos that land on the trails that day, in time order.</param>
 public sealed record TrailDayDetail(DateOnly Date, int? DayNumber, IReadOnlyList<IReadOnlyList<TimedPosition>> Segments, IReadOnlyList<AlignedPhotoInfo> Photos);
 
+/// <summary>A cell of the heat map: its center and the minutes spent in it.</summary>
+public sealed record HeatCellInfo(double Latitude, double Longitude, double Minutes);
+
+/// <summary>One of the places you stayed longest.</summary>
+/// <param name="Place">The name of the nearest trip stop within 1 km, or null for an unnamed place.</param>
+public sealed record LongestStop(double Latitude, double Longitude, int Minutes, string? Place);
+
+/// <summary>Where a trip's trails lingered. Computed on request and never stored (ADR-025).</summary>
+/// <param name="Cells">At most 2,000 cells of about 50 m, the ones with the most time, hottest first.</param>
+/// <param name="LongestStops">The 5 hottest cells, with touching ones merged, longest first.</param>
+public sealed record TrailHeat(IReadOnlyList<HeatCellInfo> Cells, IReadOnlyList<LongestStop> LongestStops);
+
 /// <summary>What the trip page shows from a trip's trails.</summary>
 /// <param name="Walked">Kilometers walked on each local day with trail points, in date order.</param>
 public sealed record TrailNumbers(IReadOnlyList<ParkTime> ParkTimes, IReadOnlyList<(DateOnly Date, double Km)> Walked);
@@ -293,6 +305,48 @@ public sealed class TrailStore(FibotrailDbContext db, ServerSettings settings, T
         return new TrailNumbers(
             ParkTimes.Measure(trails, (latitude, longitude) => lookup.Find(latitude, longitude)?.Id),
             WalkedDistance.ByDay(trails));
+    }
+
+    /// <summary>How far a stop may be from a longest stop and still name it.</summary>
+    public const double LongestStopNameKm = 1;
+
+    /// <summary>
+    /// Where the trip's trails spent their time, on a grid of about 50 m, and the longest stops,
+    /// each named after the nearest trip stop within 1 km. It needs no offset, so it doesn't run
+    /// the estimate. Null when there's no such trip.
+    /// </summary>
+    public async Task<TrailHeat?> HeatAsync(int tripId, CancellationToken cancellationToken)
+    {
+        var trip = await db.Trips.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == tripId, cancellationToken);
+        if (trip is null)
+        {
+            return null;
+        }
+
+        var segments = (await TrailsOfAsync(trip, cancellationToken))
+            .Select(trail => files.Get(Path.Combine(settings.TrailDirectory, trail.FileName)))
+            .Where(trail => trail is not null)
+            .SelectMany(trail => trail!)
+            .ToList();
+        if (segments.Count == 0)
+        {
+            return new TrailHeat([], []);
+        }
+
+        var cells = HeatGrid.Cells(segments, segments[0][0].Latitude);
+        var stops = Trips.DetectionService.ReadStops(trip.StopsJson);
+        var longest = HeatGrid.LongestStops(cells).Select(spot =>
+        {
+            var nearest = stops
+                .Select(stop => (stop.Place, Km: Fibotrail.Detection.Geo.DistanceKm(new Fibotrail.Detection.GeoPoint(stop.Latitude, stop.Longitude), new Fibotrail.Detection.GeoPoint(spot.Latitude, spot.Longitude))))
+                .Where(stop => stop.Km <= LongestStopNameKm && stop.Place is not null)
+                .OrderBy(stop => stop.Km)
+                .FirstOrDefault();
+            return new LongestStop(Math.Round(spot.Latitude, 6), Math.Round(spot.Longitude, 6), (int)Math.Round(spot.Minutes), nearest.Place);
+        });
+        return new TrailHeat(
+            [.. cells.Select(cell => new HeatCellInfo(Math.Round(cell.Latitude, 6), Math.Round(cell.Longitude, 6), Math.Round(cell.Minutes, 1)))],
+            [.. longest]);
     }
 
     private static int? DayNumber(Trip trip, DateOnly date) =>

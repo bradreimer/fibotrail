@@ -22,6 +22,11 @@ import {
   TRAIL_PHOTO_LAYER,
   TRAIL_PHOTO_SOURCE,
   TRAIL_SOURCE,
+  HEAT_LAYER,
+  HEAT_SOURCE,
+  heatGeoJson,
+  heatPaint,
+  type HeatPoint,
   photoDotsGeoJson,
   type PhotoDot,
   baseMapStyle,
@@ -69,6 +74,10 @@ export interface MapViewProps {
   onPhotoDotSelect?: (id: string) => void;
   /** The moving dot of a day's playback. It moves without refitting the view. */
   playhead?: Position | null;
+  /** The heat map of where you lingered. Null or empty hides the layer. */
+  heat?: readonly HeatPoint[] | null;
+  /** A place to center the map on, such as a longest stop. The map moves each time it changes. */
+  focus?: Position | null;
   /** The keys of the countries to fill as visited: the ISO code, or the name when a country has none. */
   visited?: readonly string[];
   /** Called with the key of a visited country when the person taps it. */
@@ -151,6 +160,8 @@ export default function MapView({
   photoDots,
   onPhotoDotSelect,
   playhead,
+  heat,
+  focus,
   visited,
   onCountrySelect,
   detailCountries,
@@ -287,6 +298,11 @@ export default function MapView({
       created.setPaintProperty('route', 'line-color', colors.route);
       created.setPaintProperty(TRAIL_LAYER, 'line-color', colors.trail);
       created.setPaintProperty(TRAIL_PHOTO_LAYER, 'circle-stroke-color', colors.photo);
+      created.setPaintProperty(
+        HEAT_LAYER,
+        'heatmap-color',
+        heatPaint(colors.photo)['heatmap-color'],
+      );
       created.setPaintProperty(TRAIL_PHOTO_LAYER, 'circle-color', [
         'case',
         ['get', 'estimated'],
@@ -357,6 +373,37 @@ export default function MapView({
     if (current.isStyleLoaded()) apply();
     else current.once('load', apply);
   }, [photoDots]);
+
+  // The heat map: drawn only while its switch is on.
+  useEffect(() => {
+    const current = map.current;
+    if (!current) return;
+    const apply = () => {
+      (current.getSource(HEAT_SOURCE) as GeoJSONSource | undefined)?.setData(
+        heatGeoJson(heat ?? []),
+      );
+      current.setLayoutProperty(
+        HEAT_LAYER,
+        'visibility',
+        heat && heat.length > 0 ? 'visible' : 'none',
+      );
+    };
+    if (current.isStyleLoaded()) apply();
+    else current.once('load', apply);
+  }, [heat]);
+
+  // Center on a place you picked, close enough to see the street around it.
+  useEffect(() => {
+    const current = map.current;
+    if (!current || !focus) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    current.easeTo({
+      center: [focus.longitude, focus.latitude],
+      zoom: Math.max(current.getZoom(), 15),
+      animate: !reduceMotion,
+      duration: 377,
+    });
+  }, [focus]);
 
   // The playback dot is one marker that moves, so the view stays where it is.
   useEffect(() => {

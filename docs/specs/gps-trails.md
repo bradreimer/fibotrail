@@ -12,7 +12,7 @@ you actually went.
 This spec covers phase 1 of the GPS trail design (upload, validation, storage, and display) and
 phase 2 (photo alignment: each photo placed on the trail by the time it was taken), and the
 watched folder, the GPSBabel helper, and per-day playback of phase 3, and the time in each park
-and the distance walked of phase 4. Heat maps are a later work item.
+the distance walked, and the heat map of where you lingered of phase 4.
 
 ## User story
 
@@ -43,7 +43,8 @@ location.
   playback as a video or GIF.
 - Running GPSBabel inside the container, other logger brands, and copying files off the microSD
   card.
-- Heat maps. They are a later phase 4 work item.
+- A heat map across all trips, such as on the life map, naming places with an outside geocoder,
+  and choosing the grid size.
 - Step counts, calories, a setting for the walking speeds, and walking totals in Insights or the
   MCP server.
 - Time in areas that aren't parks, time in each land or ride, and park times in Insights,
@@ -371,6 +372,38 @@ Tracking issue: [#217](https://github.com/bradreimer/fibotrail/issues/217).
 - **The API.** Each day in `GET /api/trips/{id}` has `walkedKm`, null without a trail point that
   day, and the stats have `walkedKm`, null for a trip with no trail.
 
+### Where you lingered
+
+Tracking issue: [#218](https://github.com/bradreimer/fibotrail/issues/218).
+
+```
+step p1 → p2 (5 s) ──▶ cell of p1 += 5 s          grid: squares of about 50 m
+cells by time ──▶ the 2,000 hottest ──▶ heatmap layer (off until the switch is on)
+             └──▶ the 5 hottest, touching ones merged ──▶ Longest stops, named after the nearest stop
+```
+
+- **The rule.** `HeatGrid.Cells` in `Fibotrail.Trails` is a pure function. Each step between two
+  consecutive points of a segment gives its time to the cell of its first point. A cell is 50 m
+  north to south, and 50 m east to west at the latitude of the trip's first trail point. A gap is
+  never a step, because segments are split there. The result is each cell's center and minutes,
+  hottest first. It needs no offset, so the photo alignment doesn't run for it.
+- **The cap.** The server returns at most 2,000 cells, the ones with the most time.
+- **The map.** A **Where you lingered** switch under the trip map, shown only when a trail has
+  time in it, turns on a MapLibre heatmap layer weighted by minutes, an hour counting fully, in
+  Sunset Coral. It's off on first load, under the trail line and the photo dots, and the style
+  still asks no other host for anything
+  ([ADR-009](../adr/ADR-009-a-bundled-natural-earth-base-map.md)).
+- **Longest stops.** Under the map, **Longest stops** lists the 5 hottest cells, with cells that
+  touch at a side or a corner merged, longest first. Each shows its time, such as "1 h 00 min",
+  and the name of the nearest trip stop within 1 km, or "Unnamed place". Each name is a button,
+  so it works with a keyboard and a screen reader, and it centers the map on the place.
+- **Computed, never stored.** The cells are worked out on request from the kept files, like the
+  alignment ([ADR-025](../adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md)), and
+  go only to your own browser
+  ([ADR-024](../adr/ADR-024-a-gps-trail-is-a-kept-file-that-belongs-to-a-trips-decision.md)).
+- **The API.** `GET /api/trips/{id}/trails/heat` returns the cells and the longest stops. A trip
+  with no trail has none of either.
+
 ### Privacy
 
 - Trail coordinates are never sent to an outside service.
@@ -456,6 +489,15 @@ Tracking issue: [#217](https://github.com/bradreimer/fibotrail/issues/217).
 - Two trails logged at the same time on one day count that day once.
 - The **Distance** tile is unchanged.
 - The tiles and headings pass the ADR-007 run-through on an iPhone.
+
+- A trail with 1 hour at one spot and 10 minutes walking past another shows the first as the
+  hottest cell and the first **Longest stops** entry, "1 h 00 min".
+- Points inside a 10-minute gap add nothing.
+- A trail of 100,000 points returns no more than 2,000 cells.
+- The switch is off on first load, and turning it on shows the heatmap layer under the trail.
+- **Longest stops** works with a keyboard and a screen reader, and names the nearest stop.
+- The map style still asks no other host for anything.
+- The switch and list pass the ADR-007 run-through on an iPhone.
 
 ## Open questions
 

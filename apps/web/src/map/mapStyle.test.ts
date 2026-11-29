@@ -49,6 +49,7 @@ describe('the base map style', () => {
       'region-borders',
       'city-pins',
       'park-pins',
+      'trail-heat',
       'trail',
       'route-outline',
       'route',
@@ -206,5 +207,20 @@ describe("MapLibre's own checks of the style", () => {
     const { filter } = featureFilter(visitedFilter([]), 'layers[0].filter');
 
     expect(filter({ zoom: 0 }, feature('752') as never)).toBe(false);
+  });
+});
+
+describe('the heat map layer', () => {
+  const style = baseMapStyle(colors);
+
+  it('is a heatmap, off until its switch is on, under the trail, weighted by minutes', () => {
+    const ids = style.layers.map((layer) => layer.id);
+    const heat = style.layers.find((layer) => layer.id === 'trail-heat')!;
+    expect(heat.type).toBe('heatmap');
+    expect(heat.layout).toMatchObject({ visibility: 'none' });
+    expect(ids.indexOf('trail-heat')).toBeLessThan(ids.indexOf('trail'));
+    expect(JSON.stringify(heat.paint)).toContain('"minutes"');
+    expect(JSON.stringify(heat.paint)).toContain('rgba(228, 104, 74, 0.35)');
+    expect(validateStyleMin(style)).toEqual([]);
   });
 });

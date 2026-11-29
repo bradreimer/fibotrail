@@ -33,6 +33,14 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#218](https://github.com/bradreimer/fibotrail/issues/218) **Where you lingered**
+  ([spec](specs/gps-trails.md#where-you-lingered)). Each trail step gives its time to a cell of
+  about 50 m, and the 2,000 hottest cells feed a MapLibre heatmap layer behind a **Where you
+  lingered** switch, off on first load. **Longest stops** lists the 5 hottest cells, touching ones
+  merged, with their time and the nearest trip stop within 1 km, and centers the map on one.
+  Computed on request, never stored. Checked in tests only, not yet with a real trail or on a
+  phone.
+
 - [#217](https://github.com/bradreimer/fibotrail/issues/217) **Distance walked** each day from a
   GPS trail ([spec](specs/gps-trails.md#distance-walked)). A step counts as walking above 1 km/h
   and up to 7 km/h, split by local day with the trail's offset. Trails logged at the same time

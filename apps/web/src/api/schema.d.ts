@@ -340,6 +340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trips/{id}/trails/heat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTrailHeat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trips/{id}/trails/{trailId}/offset": {
         parameters: {
             query?: never;
@@ -956,6 +972,14 @@ export interface components {
             longitude: number;
             isValid?: boolean;
         };
+        HeatCellInfo: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: double */
+            minutes: number;
+        };
         HomeState: {
             confirmed: null | components["schemas"]["PlaceInfo"];
             suggestion: null | components["schemas"]["HomeSuggestionInfo"];
@@ -1003,6 +1027,15 @@ export interface components {
             daysAway: number;
             /** Format: double */
             distanceKm: number;
+        };
+        LongestStop: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: int32 */
+            minutes: number;
+            place: null | string;
         };
         MapCity: {
             name: string;
@@ -1437,6 +1470,10 @@ export interface components {
             dayNumber: null | number;
             /** Format: int32 */
             pointCount: number;
+        };
+        TrailHeat: {
+            cells: components["schemas"]["HeatCellInfo"][];
+            longestStops: components["schemas"]["LongestStop"][];
         };
         TrailImportAdd: {
             /** Format: int32 */
@@ -2318,6 +2355,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrailDayDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetTrailHeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrailHeat"];
                 };
             };
             /** @description Not Found */
