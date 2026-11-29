@@ -3,7 +3,8 @@ name: Release
 # Intention: pushing a tag such as v0.1.0 publishes that version of the image, and nothing else does.
 # Method: refuse a tag that isn't vMAJOR.MINOR.PATCH, that isn't on main, or whose commit has no
 # passing CI run. Then build docker/Dockerfile for amd64 and arm64 and push it as ":0.1.0" (the tag
-# without the v) and ":latest", the tag for production. The version goes into the image, where /healthz reports it.
+# without the v) and ":latest", the tag for production. The version and the commit go into the
+# image. /healthz reports the version, and Settings shows both.
 
 on:
   push:
@@ -78,11 +79,13 @@ jobs:
           push: true
           build-args: |
             VERSION=${{ steps.version.outputs.version }}
+            COMMIT=${{ github.sha }}
           tags: |
             ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
             ${{ env.IMAGE }}:latest
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

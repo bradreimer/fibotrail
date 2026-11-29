@@ -25,6 +25,26 @@
         }
       }
     },
+    "/api/version": {
+      "get": {
+        "tags": [
+          "Fibotrail"
+        ],
+        "operationId": "GetVersion",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/immich": {
       "get": {
         "tags": [
@@ -1579,6 +1599,24 @@
           },
           "estimated": {
             "type": "boolean"
+          }
+        }
+      },
+      "BuildInfo": {
+        "required": [
+          "version",
+          "commit"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "commit": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

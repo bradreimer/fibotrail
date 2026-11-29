@@ -26,6 +26,13 @@ of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#206](https://github.com/bradreimer/fibotrail/issues/206) **Version and commit in Settings**
+  ([spec](specs/release.md#release-workflow)). The image now carries the full git commit in
+  `FIBOTRAIL_COMMIT` and the `org.opencontainers.image.revision` label, from both workflows. A
+  new **About** section in Settings reads `GET /api/version` and shows the version and the first
+  7 characters of the commit, linked to GitHub. A build from source shows "Version dev" and "No
+  commit recorded". Checked in tests only, not yet in a real container.
+
 - [#201](https://github.com/bradreimer/fibotrail/issues/201) **Photo alignment** on GPS trails
   ([spec](specs/gps-trails.md#photo-alignment),
   [ADR-025](adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md)). Each trip photo is
