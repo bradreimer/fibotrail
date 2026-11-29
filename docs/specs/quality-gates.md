@@ -56,7 +56,9 @@ reached `main` ([#204](https://github.com/bradreimer/fibotrail/issues/204)).
 
 ### Checks that run today
 
-- The organization tests: `npm test`.
+- The organization tests and the tests of the shell scripts: `npm test`.
+- `shellcheck` on every script in `scripts/`. GitHub's Ubuntu runner has it. On a computer,
+  install it with `brew install shellcheck` or `sudo apt install shellcheck`.
 - Text formatting, checked by an organization test: every text file ends with one newline, uses
   LF line endings, and has no trailing spaces. `.editorconfig` states the same rules for editors.
 

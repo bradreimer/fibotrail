@@ -33,6 +33,13 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#214](https://github.com/bradreimer/fibotrail/issues/214) **GPSBabel helper**
+  ([spec](specs/gps-trails.md#gpsbabel-helper)), in part. `scripts/convert-qstarz.sh` turns a
+  Qstarz logger's `*.bin` files into one GPX file for each UTC day, leaves existing files alone
+  without `--force`, and says how to install GPSBabel when it's missing. `./scripts/check.sh` now
+  runs `shellcheck` and a test of the script with a stand-in `gpsbabel`. What's left: one run on
+  a real BL-1000ST file to confirm the format name and options (open question 1 of the spec).
+
 - [#213](https://github.com/bradreimer/fibotrail/issues/213) A **watched folder** for GPX files
   ([spec](specs/gps-trails.md#watched-folder)). Mount a folder read-only at `/import`, and every
   60 seconds Fibotrail records each new `.gpx` file there, known by the SHA-256 of its bytes. The

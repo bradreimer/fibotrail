@@ -40,7 +40,7 @@ rule only by updating the spec and the test together.
 
 ## Running the checks
 
-You need Node.js 22 or later and the .NET 10 SDK.
+You need Node.js 22 or later, the .NET 10 SDK, and `shellcheck`.
 
 ```bash
 ./scripts/check.sh

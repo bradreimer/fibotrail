@@ -5,8 +5,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-echo "==> Project organization tests"
+echo "==> Project organization and script tests"
 npm test
+
+echo "==> Shell scripts: shellcheck"
+shellcheck scripts/*.sh
 
 if [ -d apps/server ]; then
   (
