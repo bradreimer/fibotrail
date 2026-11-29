@@ -447,3 +447,14 @@ export function checkTestProjects(sourceProjects, testProjects) {
     .filter((name) => !testProjects.includes(`${name}.Tests`))
     .map((name) => `apps/server/src/${name} needs a test project at apps/server/tests/${name}.Tests`);
 }
+
+/**
+ * The Dockerfile restores packages from the project files alone, before it copies the code, so
+ * every C# project in src must be copied by name. A missing one restores nothing and fails only
+ * when the image is built, after a merge (#204).
+ */
+export function checkDockerRestore(sourceProjects, dockerfile) {
+  return sourceProjects
+    .filter((name) => !dockerfile.includes(`COPY apps/server/src/${name}/${name}.csproj src/${name}/`))
+    .map((name) => `docker/Dockerfile must copy apps/server/src/${name}/${name}.csproj before the restore`);
+}

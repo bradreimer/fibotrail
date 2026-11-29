@@ -21,6 +21,7 @@ import {
   checkPublishWorkflow,
   checkReleaseWorkflow,
   checkSpec,
+  checkDockerRestore,
   checkStatus,
   checkTestProjects,
   checkTextFormat,
@@ -350,5 +351,19 @@ describe('checkPublishWorkflow', () => {
     assert.match(checkPublishWorkflow('img:sha-1').join(), /push edge/);
     assert.match(checkPublishWorkflow('img:edge').join(), /commit tag/);
     assert.match(checkPublishWorkflow(good.replace('VERSION=', 'V=')).join(), /pass the version/);
+  });
+});
+
+describe('checkDockerRestore', () => {
+  const copy = (name) => `COPY apps/server/src/${name}/${name}.csproj src/${name}/`;
+
+  it('passes when every project is copied', () => {
+    assert.deepEqual(checkDockerRestore(['A', 'B'], `${copy('A')}\n${copy('B')}\n`), []);
+  });
+
+  it('names a project the restore step leaves out', () => {
+    assert.deepEqual(checkDockerRestore(['A', 'B'], `${copy('A')}\n`), [
+      'docker/Dockerfile must copy apps/server/src/B/B.csproj before the restore',
+    ]);
   });
 });

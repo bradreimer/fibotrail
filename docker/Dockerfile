@@ -27,6 +27,7 @@ COPY apps/server/src/Fibotrail.Mcp/Fibotrail.Mcp.csproj src/Fibotrail.Mcp/
 COPY apps/server/src/Fibotrail.Places/Fibotrail.Places.csproj src/Fibotrail.Places/
 COPY apps/server/src/Fibotrail.Games/Fibotrail.Games.csproj src/Fibotrail.Games/
 COPY apps/server/src/Fibotrail.Stats/Fibotrail.Stats.csproj src/Fibotrail.Stats/
+COPY apps/server/src/Fibotrail.Trails/Fibotrail.Trails.csproj src/Fibotrail.Trails/
 COPY apps/server/src/Fibotrail.Server/Fibotrail.Server.csproj src/Fibotrail.Server/
 RUN dotnet restore src/Fibotrail.Server -a "$TARGETARCH"
 
