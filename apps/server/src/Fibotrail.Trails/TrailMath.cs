@@ -99,6 +99,17 @@ public static class TrailMath
     public static IReadOnlyList<IReadOnlyList<TrailPosition>> Simplify(
         IReadOnlyList<IReadOnlyList<TrailPoint>> segments,
         double toleranceMeters = DisplayToleranceMeters,
+        int maxPoints = MaxDisplayPoints) =>
+        [.. SimplifyKeepingTimes(segments, toleranceMeters, maxPoints)
+            .Select(segment => (IReadOnlyList<TrailPosition>)[.. segment.Select(point => new TrailPosition(point.Latitude, point.Longitude))])];
+
+    /// <summary>
+    /// The same line as <see cref="Simplify"/>, with each kept point's time, for playing a day back.
+    /// The result has one segment for each segment given, in the same order.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<TrailPoint>> SimplifyKeepingTimes(
+        IReadOnlyList<IReadOnlyList<TrailPoint>> segments,
+        double toleranceMeters = DisplayToleranceMeters,
         int maxPoints = MaxDisplayPoints)
     {
         ArgumentNullException.ThrowIfNull(segments);
@@ -192,11 +203,11 @@ public static class TrailMath
     private static GeoPoint Point(TrailPoint point) => new(point.Latitude, point.Longitude);
 
     /// <summary>Douglas–Peucker on a local flat projection, which is close enough over the length of one segment.</summary>
-    private static List<TrailPosition> DouglasPeucker(IReadOnlyList<TrailPoint> segment, double toleranceMeters)
+    private static IReadOnlyList<TrailPoint> DouglasPeucker(IReadOnlyList<TrailPoint> segment, double toleranceMeters)
     {
         if (segment.Count <= 2)
         {
-            return [.. segment.Select(point => new TrailPosition(point.Latitude, point.Longitude))];
+            return segment;
         }
 
         // Meters east and north of the first point.
@@ -236,7 +247,7 @@ public static class TrailMath
             }
         }
 
-        return [.. segment.Where((_, index) => keep[index]).Select(point => new TrailPosition(point.Latitude, point.Longitude))];
+        return [.. segment.Where((_, index) => keep[index])];
     }
 
     private static double DistanceToSegment(double px, double py, double ax, double ay, double bx, double by)

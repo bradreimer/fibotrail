@@ -33,6 +33,14 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#215](https://github.com/bradreimer/fibotrail/issues/215) **Days and playback** on GPS trails
+  ([spec](specs/gps-trails.md#days-and-playback)). Day chips above the trip map show one local
+  day of the trails at a time, using each trail's offset, with that day's photos. **Play** moves a
+  dot along the day at an hour every 10 seconds, with 2× and 4×, and a strip shows the photos it
+  has passed. A scrubber reads the time of day. With reduced motion on, only the scrubber moves the
+  dot. Two new routes give the days and one day's line of up to 5,000 points, computed on request.
+  Checked in tests only, not yet on a phone.
+
 - [#214](https://github.com/bradreimer/fibotrail/issues/214) **GPSBabel helper**
   ([spec](specs/gps-trails.md#gpsbabel-helper)), in part. `scripts/convert-qstarz.sh` turns a
   Qstarz logger's `*.bin` files into one GPX file for each UTC day, leaves existing files alone

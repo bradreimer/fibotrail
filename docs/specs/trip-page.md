@@ -27,7 +27,8 @@ day by day, so that I can follow the trip from start to finish and open any phot
 - A small map for each day of the timeline.
 - Excluding a photo from a trip, or moving it to another trip.
 - Merging, splitting, or changing the dates of a trip.
-- The animation in which the route draws itself.
+- The animation in which the photo route draws itself. A GPS trail can be played back one day
+  at a time instead: see [Days and playback](gps-trails.md#days-and-playback).
 - Collection badges, and tiles for places and countries. They arrive with the `place` table.
 - Downloading or editing photos.
 

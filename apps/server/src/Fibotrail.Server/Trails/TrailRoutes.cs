@@ -60,6 +60,16 @@ public static class TrailRoutes
             await trails.AlignAsync(id, trailId, offsetMinutes, cancellationToken) is { } alignment ? TypedResults.Ok(alignment) : TypedResults.NotFound())
             .WithName("GetTrailAlignment");
 
+        // The local days with trail points, for the day chips. A day uses each trail's offset.
+        api.MapGet("/trips/{id:int}/trails/days", async Task<Results<Ok<IReadOnlyList<TrailDayInfo>>, NotFound>> (int id, TrailStore trails, CancellationToken cancellationToken) =>
+            await trails.DaysAsync(id, cancellationToken) is { } days ? TypedResults.Ok(days) : TypedResults.NotFound())
+            .WithName("GetTrailDays");
+
+        // One day's line, with a local time for each point, and its photos, for playback. Never stored (ADR-025).
+        api.MapGet("/trips/{id:int}/trails/days/{date}", async Task<Results<Ok<TrailDayDetail>, NotFound>> (int id, DateOnly date, TrailStore trails, CancellationToken cancellationToken) =>
+            await trails.DayAsync(id, date, cancellationToken) is { } day ? TypedResults.Ok(day) : TypedResults.NotFound())
+            .WithName("GetTrailDay");
+
         // Adjust time: the offset you chose is a decision, and an estimate never replaces it.
         api.MapPut("/trips/{id:int}/trails/{trailId:int}/offset", async Task<Results<NoContent, NotFound, BadRequest<ProblemDetail>>> (
             int id, int trailId, OffsetChange change, TrailStore trails, CancellationToken cancellationToken) =>

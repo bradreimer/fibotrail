@@ -261,3 +261,12 @@ button.map-marker::after {
 .map-marker--answer {
   background: var(--fibo-meadow);
 }
+
+/* The moving dot of a day's playback, in Sunset Coral like the photo dots. See docs/specs/gps-trails.md. */
+.map-marker--playhead {
+  width: var(--fibo-space-4);
+  height: var(--fibo-space-4);
+  border-width: var(--fibo-border);
+  background: var(--fibo-coral);
+  cursor: default;
+}

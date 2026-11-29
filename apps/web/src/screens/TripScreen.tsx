@@ -8,7 +8,7 @@ import { AddTripSheet } from '../inbox/AddTripSheet';
 import type { Suggestion } from '../inbox/SuggestionCard';
 import { LazyMap } from '../map/LazyMap';
 import type { MapMarker } from '../map/MapView';
-import type { PhotoDot } from '../map/mapStyle';
+import type { PhotoDot, Position } from '../map/mapStyle';
 import type { components } from '../api/schema';
 import { BackLink } from '../shell/BackLink';
 import { EmptyState } from '../states/EmptyState';
@@ -18,7 +18,11 @@ import { GpsTrails } from '../trip/GpsTrails';
 import { PhotoTile, type TripPhoto } from '../trip/PhotoTile';
 import { PhotoViewer } from '../trip/PhotoViewer';
 import { StatTiles } from '../trip/StatTiles';
+import { DayChips, DayPlayer } from '../trip/TrailDays';
 import { countOf, formatDateRange } from '../trips/dates';
+
+const NO_MARKERS: MapMarker[] = [];
+const NO_ROUTE: Position[] = [];
 
 /** One trip: the header, the route map, the numbers, and the photos by day. See docs/specs/trip-page.md. */
 export function TripScreen() {
@@ -34,6 +38,22 @@ export function TripScreen() {
     `/api/trips/${id}/trails/alignment`,
     `${trailVersion}-${alignVersion}`,
   );
+  const trailDays = useApi(
+    '/api/trips/{id}/trails/days',
+    `/api/trips/${id}/trails/days`,
+    `${trailVersion}-${alignVersion}`,
+  );
+  // The day picked with the chips above the map, or null for All days.
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const shownDay =
+    pickedDay && trailDays.data?.some((day) => day.date === pickedDay) ? pickedDay : null;
+  const dayDetail = useApi(
+    shownDay ? '/api/trips/{id}/trails/days/{date}' : null,
+    shownDay ? `/api/trips/${id}/trails/days/${shownDay}` : undefined,
+    `${trailVersion}-${alignVersion}`,
+  );
+  const day = shownDay ? dayDetail.data : null;
+  const [playhead, setPlayhead] = useState<Position | null>(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -55,14 +75,17 @@ export function TripScreen() {
     () => (trails.data ?? []).flatMap((trail) => trail.segments),
     [trails.data],
   );
+  // With a day picked, the map shows only that day's trail and photos, and fits them.
+  const dayLines = useMemo(() => day?.segments ?? null, [day]);
   // Photos placed on the trails by time. A photo on two trails takes its place on the first.
   const placed = useMemo(() => {
+    if (day) return day.photos;
     const seen = new Map<string, components['schemas']['AlignedPhotoInfo']>();
     for (const trail of alignment.data?.trails ?? []) {
       for (const item of trail.photos) if (!seen.has(item.id)) seen.set(item.id, item);
     }
     return [...seen.values()];
-  }, [alignment.data]);
+  }, [alignment.data, day]);
   const photoDots = useMemo<PhotoDot[]>(
     () =>
       placed.map((item) => ({
@@ -197,13 +220,26 @@ export function TripScreen() {
           <h3 className="visually-hidden" id="trip-route">
             Route
           </h3>
+          <DayChips
+            days={trailDays.data ?? []}
+            selected={shownDay}
+            onSelect={(date) => {
+              setPickedDay(date);
+              setPlayhead(null);
+            }}
+          />
           {route.length > 0 || trailLines.length > 0 ? (
             <div className={mapOpen ? 'trip-map trip-map--open' : 'trip-map'}>
               <LazyMap
-                label={`Map of the route of ${data.name}`}
-                markers={markers}
-                route={route}
-                trails={trailLines}
+                label={
+                  day
+                    ? `Map of the GPS trail of ${data.name} on ${day.date}`
+                    : `Map of the route of ${data.name}`
+                }
+                markers={dayLines ? NO_MARKERS : markers}
+                route={dayLines ? NO_ROUTE : route}
+                trails={dayLines ?? trailLines}
+                playhead={day ? playhead : null}
                 photoDots={photoDots}
                 onPhotoDotSelect={(photoId) =>
                   setViewing(photos.findIndex((item) => item.id === photoId))
@@ -220,6 +256,14 @@ export function TripScreen() {
               </button>
             </div>
           ) : null}
+          {day && (
+            <DayPlayer
+              key={day.date}
+              day={day}
+              onPlayhead={setPlayhead}
+              onOpenPhoto={(photoId) => setViewing(photos.findIndex((item) => item.id === photoId))}
+            />
+          )}
           <p className="map-caption">
             Photo route: lines connect the places where you took photos.
           </p>
