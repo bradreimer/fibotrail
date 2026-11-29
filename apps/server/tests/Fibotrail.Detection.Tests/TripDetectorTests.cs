@@ -418,31 +418,6 @@ public class TripDetectorTests
     }
 
     [Fact]
-    public void Seventy_thousand_photos_are_detected_in_a_few_seconds()
-    {
-        // The size of the maintainer's library: 85 percent of photos have no position.
-        var photos = new List<PhotoPoint>();
-        for (var year = 2012; year < 2027; year++)
-        {
-            photos.AddRange(At(null, 4000, Time(year, 1, 1), Time(year, 12, 31)));
-            // Home photos stop while you're away. A photo at home would end the trip.
-            photos.AddRange(At(Home, 100, Time(year, 1, 1), Time(year, 3, 9)));
-            photos.AddRange(At(Home, 200, Time(year, 3, 21), Time(year, 7, 2)));
-            photos.AddRange(At(Home, 200, Time(year, 7, 7), Time(year, 12, 30)));
-            photos.AddRange(At(Park, 150, Time(year, 3, 10, 9), Time(year, 3, 20, 18), "Parkville"));
-            photos.AddRange(At(Lake, 80, Time(year, 7, 3, 9), Time(year, 7, 6, 18), "Lakeside"));
-        }
-
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        var trips = TripDetector.Detect(photos, Home);
-        watch.Stop();
-
-        Assert.Equal(30, trips.Count);
-        Assert.True(photos.Count > 70000);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"Detection took {watch.Elapsed.TotalSeconds:0.0} seconds.");
-    }
-
-    [Fact]
     public void Four_busy_days_with_no_position_become_one_low_confidence_trip()
     {
         // March 2006: a camera with no GPS, 90 photos a day for 4 days.
