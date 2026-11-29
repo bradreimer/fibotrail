@@ -73,6 +73,7 @@ Every setting is an environment variable. Docker Compose reads them from `.env`.
 | `IMMICH_TIMEOUT_SECONDS` | `30` | Seconds to wait for one Immich request before it fails and is retried |
 | `IMMICH_API_KEY` | none | The read-only API key. Fibotrail never shows it in the browser or in logs |
 | `MCP_TOKEN` | none | A password of at least 32 characters that turns on the MCP server at `/mcp`, so an AI client can ask questions about your trips. Empty keeps it off. Fibotrail never shows it in the browser or in logs. The **MCP** screen shows how to connect |
+| `TRAIL_IMPORT_DIR` | `/import` | A folder of GPX files from a GPS logger. Mount it read-only at `/import`, as `docker/compose.example.yml` shows, and the **Inbox** offers each new file to its trip. Without the folder, the feature is off |
 | `FIBOTRAIL_DATA_DIR` | `/data` | The folder for Fibotrail's data. Leave it alone in Docker |
 | `TZ` | `America/Vancouver` | The time zone of the container, which sets the times in logs |
 

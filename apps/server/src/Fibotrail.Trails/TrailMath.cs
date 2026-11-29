@@ -149,6 +149,43 @@ public static class TrailMath
         return kept;
     }
 
+    /// <summary>
+    /// The trip whose days overlap the trail's time span the most, allowing 14 hours either side for
+    /// the trip's unknown time zone. A tie goes to the trip that starts first. Null when no trip
+    /// overlaps. Used to suggest a trip for a file from the watched folder.
+    /// </summary>
+    public static TId? BestTrip<TId>(TrailSummary trail, IEnumerable<(TId Id, DateOnly Start, DateOnly End)> trips)
+        where TId : struct
+    {
+        ArgumentNullException.ThrowIfNull(trail);
+        ArgumentNullException.ThrowIfNull(trips);
+        TId? best = null;
+        var bestOverlap = TimeSpan.Zero;
+        var bestStart = DateOnly.MaxValue;
+        foreach (var (id, start, end) in trips)
+        {
+            var from = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) - ZoneAllowance;
+            var to = end.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) + ZoneAllowance;
+            var overlap = (trail.End < to ? trail.End : to) - (trail.Start > from ? trail.Start : from);
+
+            // A trail of one moment overlaps by zero, so a point inside the window still counts.
+            var inside = trail.Start < to && trail.End >= from;
+            if (!inside)
+            {
+                continue;
+            }
+
+            if (best is null || overlap > bestOverlap || (overlap == bestOverlap && start < bestStart))
+            {
+                best = id;
+                bestOverlap = overlap;
+                bestStart = start;
+            }
+        }
+
+        return best;
+    }
+
     private static bool IsGap(TrailPoint previous, TrailPoint next) =>
         (next.Time - previous.Time).Duration() > GapTime || Geo.DistanceKm(Point(previous), Point(next)) > GapKm;
 

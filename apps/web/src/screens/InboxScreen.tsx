@@ -9,6 +9,7 @@ import { useSession } from '../api/session';
 import { useApi } from '../api/useApi';
 import { HomeSetup, type SetHomeResponse } from '../home/HomeSetup';
 import { AddTripSheet } from '../inbox/AddTripSheet';
+import { ImportedTrails } from '../inbox/ImportedTrails';
 import { SuggestionCard, type Suggestion } from '../inbox/SuggestionCard';
 import { EmptyState } from '../states/EmptyState';
 import { ErrorState } from '../states/ErrorState';
@@ -104,6 +105,7 @@ export function InboxScreen() {
 
   return (
     <div className="inbox">
+      <ImportedTrails />
       <div className="tabs" role="tablist" aria-label="Inbox">
         <button
           type="button"

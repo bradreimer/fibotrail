@@ -23,6 +23,9 @@ services:
     volumes:
       # Everything Fibotrail stores. To back it up, copy this volume.
       - fibotrail-data:/data
+      # Optional: a folder of GPX files from a GPS logger. Fibotrail only reads it, and the Inbox
+      # offers each new file to its trip. Change the first path to your folder.
+      # - /path/to/gps-trails:/import:ro
     networks:
       - immich
     # The container runs as a non-root user and can write only to /data and a small /tmp.

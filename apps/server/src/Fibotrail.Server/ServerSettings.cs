@@ -11,6 +11,8 @@ public sealed class ServerSettings
     public const string ImmichTimeoutVariable = "IMMICH_TIMEOUT_SECONDS";
     public const string DataDirectoryVariable = "FIBOTRAIL_DATA_DIR";
     public const string McpTokenVariable = "MCP_TOKEN";
+    public const string TrailImportDirectoryVariable = "TRAIL_IMPORT_DIR";
+    public const string DefaultTrailImportDirectory = "/import";
     public const int MinMcpTokenLength = 32;
     public const int DefaultImmichTimeoutSeconds = 30;
     public const int MaxImmichTimeoutSeconds = 600;
@@ -22,8 +24,10 @@ public sealed class ServerSettings
         string? immichApiKey = null,
         Uri? immichExternalUrl = null,
         int immichTimeoutSeconds = DefaultImmichTimeoutSeconds,
-        string? mcpToken = null)
+        string? mcpToken = null,
+        string trailImportDirectory = DefaultTrailImportDirectory)
     {
+        TrailImportDirectory = trailImportDirectory;
         McpToken = string.IsNullOrWhiteSpace(mcpToken) ? null : mcpToken;
         DataDirectory = dataDirectory;
         ImmichUrl = immichUrl;
@@ -57,6 +61,12 @@ public sealed class ServerSettings
 
     /// <summary>The cache of images fetched from Immich. It can be deleted at any time.</summary>
     public string ThumbnailDirectory => Path.Combine(DataDirectory, "thumbnails");
+
+    /// <summary>
+    /// The watched folder for GPX files: a read-only mount that Fibotrail lists and never writes.
+    /// When it doesn't exist, the feature is off. See docs/specs/gps-trails.md#watched-folder.
+    /// </summary>
+    public string TrailImportDirectory { get; }
 
     /// <summary>The GPX files you added to trips, kept byte for byte. See docs/specs/gps-trails.md.</summary>
     public string TrailDirectory => Path.Combine(DataDirectory, "trails");
@@ -131,8 +141,14 @@ public sealed class ServerSettings
             problems.Add($"{McpTokenVariable} must be at least {MinMcpTokenLength} characters, or empty to turn the MCP server off.");
         }
 
+        var trailImportDirectory = configuration[TrailImportDirectoryVariable];
+        if (string.IsNullOrWhiteSpace(trailImportDirectory))
+        {
+            trailImportDirectory = DefaultTrailImportDirectory;
+        }
+
         return problems.Count > 0
             ? (null, problems)
-            : (new ServerSettings(dataDirectory, immichUrl, immichApiKey, externalUrl, timeoutSeconds, mcpToken), problems);
+            : (new ServerSettings(dataDirectory, immichUrl, immichApiKey, externalUrl, timeoutSeconds, mcpToken, trailImportDirectory), problems);
     }
 }
