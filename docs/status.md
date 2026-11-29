@@ -33,6 +33,13 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#217](https://github.com/bradreimer/fibotrail/issues/217) **Distance walked** each day from a
+  GPS trail ([spec](specs/gps-trails.md#distance-walked)). A step counts as walking above 1 km/h
+  and up to 7 km/h, split by local day with the trail's offset. Trails logged at the same time
+  count once, with the one that has more points. Day headings read "… · 14.2 km walked", and a
+  **Walked** tile shows the total for a trip with a trail. Computed on request with the park times,
+  never stored. Checked in tests only, not yet with a real trail or on a phone.
+
 - [#216](https://github.com/bradreimer/fibotrail/issues/216) **Time in each park** from a GPS trail
   ([spec](specs/gps-trails.md#time-in-each-park)). A step between two trail points counts toward
   a park when both points are in it, by the same park lookup as photos, split by local day with

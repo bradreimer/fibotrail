@@ -218,6 +218,31 @@ describe('the trip page', () => {
     expect(within(tiles).getByText('1 photo has no location.')).toBeInTheDocument();
   });
 
+  it('adds a Walked tile and the distance walked to each day heading for a trip with a trail', async () => {
+    fakeServer({
+      'GET /api/trips/7': {
+        ...trip,
+        stats: { ...trip.stats, walkedKm: 19.2 },
+        days: trip.days.map((day, index) => ({ ...day, walkedKm: index === 0 ? 14.24 : null })),
+      },
+      'GET /api/trips/7/trails': [],
+    });
+    renderTrip();
+
+    const tiles = (await screen.findByRole('heading', { name: 'Trip numbers' })).closest(
+      'section',
+    )!;
+    expect(
+      within(tiles)
+        .getAllByRole('listitem')
+        .map((tile) => tile.textContent),
+    ).toContain('19.2 kmWalked');
+    expect(within(tiles).getByText('90')).toBeInTheDocument();
+    const headings = screen.getAllByRole('heading', { level: 4 }).map((item) => item.textContent);
+    expect(headings[0]).toMatch(/ · 14\.2 km walked$/);
+    expect(headings.slice(1).some((text) => text?.includes('walked'))).toBe(false);
+  });
+
   it('groups photos by local day, with a heading for each day', async () => {
     fakeServer({ 'GET /api/trips/7': trip, 'GET /api/trips/7/trails': [] });
     renderTrip();
@@ -629,5 +654,8 @@ describe('formatting', () => {
     expect(formatPhotoTime('2027-03-16T23:30:00')).toBe('Tuesday, March 16, 2027 at 11:30 PM');
     expect(dayHeading(3, '2027-03-17', 'Orlando')).toBe('Day 3 · Wed, Mar 17 · Orlando');
     expect(dayHeading(1, '2027-03-15', null)).toBe('Day 1 · Mon, Mar 15');
+    expect(dayHeading(3, '2027-03-17', 'Orlando', 5)).toBe(
+      'Day 3 · Wed, Mar 17 · Orlando · 5.0 km walked',
+    );
   });
 });

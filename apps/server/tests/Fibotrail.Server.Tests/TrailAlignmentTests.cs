@@ -206,7 +206,10 @@ public class TrailAlignmentTests
         await app.ScanAsync();
 
         var after = await browser.GetJsonAsync($"/api/trips/{id}");
-        Assert.Equal(before.GetProperty("stats").GetRawText(), after.GetProperty("stats").GetRawText());
+        // Every detected number stays as it was. Only walkedKm, which comes from the trail itself, is new.
+        static string Detected(JsonElement stats) => string.Join(",", stats.EnumerateObject().Where(property => property.Name != "walkedKm").Select(property => property.ToString()));
+        Assert.Equal(Detected(before.GetProperty("stats")), Detected(after.GetProperty("stats")));
+        Assert.Equal(JsonValueKind.Number, after.GetProperty("stats").GetProperty("walkedKm").ValueKind);
         Assert.Equal(before.GetProperty("stops").GetRawText(), after.GetProperty("stops").GetRawText());
         Assert.Equal(2, await app.WithDbAsync(db => db.Photos.CountAsync(photo => photo.Latitude == null && photo.LocalTime > new DateTime(2027, 3, 15, 15, 50, 0) && photo.LocalTime < new DateTime(2027, 3, 15, 16, 45, 0))));
     }

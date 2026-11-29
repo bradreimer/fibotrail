@@ -333,7 +333,7 @@ export function TripScreen() {
           {data.days.map((day) => (
             <section key={day.date} className="trip-day" aria-labelledby={`day-${day.number}`}>
               <h4 className="trip-day__heading" id={`day-${day.number}`}>
-                {dayHeading(day.number, day.date, day.place)}
+                {dayHeading(day.number, day.date, day.place, day.walkedKm ?? null)}
               </h4>
               <div className="photo-row">
                 {day.photos.map((photo) => (

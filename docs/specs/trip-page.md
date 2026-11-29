@@ -82,13 +82,15 @@ At 600 px and wider, the map sits beside the timeline in two columns.
 | Photos | Photos in the trip, including those with no position |
 | Stops | Stops found by detection |
 | Distance | Sum of the straight lines between consecutive stops, in kilometers |
+| Walked | Only for a trip with a GPS trail: the kilometers walked on every day of its trails, from [Distance walked](gps-trails.md#distance-walked). It sits before Farthest from home |
 | Farthest from home | Greatest distance from home to a stop, in kilometers |
 
 - Each tile shows the number in Fraunces at 34 px with tabular figures, a label in Inter at
   13 px, and an icon. The unit "km" is set at 16 px after the number. The 55 px size of the
   design document doesn't fit a value such as "4,208 km" in a tile on an iPad, so every width uses
   34 px.
-- A distance under 10 km has one decimal, such as "4.2 km". Larger ones are whole numbers.
+- A distance under 10 km has one decimal, such as "4.2 km". Larger ones are whole numbers. A
+  distance walked always has one decimal, such as "14.2 km", because a day's walk is short.
 - When a trip has photos with no position, a line under the tiles gives the count, such as "42
   photos have no location."
 

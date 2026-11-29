@@ -12,7 +12,7 @@ you actually went.
 This spec covers phase 1 of the GPS trail design (upload, validation, storage, and display) and
 phase 2 (photo alignment: each photo placed on the trail by the time it was taken), and the
 watched folder, the GPSBabel helper, and per-day playback of phase 3, and the time in each park
-of phase 4. Distance per day and heat maps are later work items.
+and the distance walked of phase 4. Heat maps are a later work item.
 
 ## User story
 
@@ -43,7 +43,9 @@ location.
   playback as a video or GIF.
 - Running GPSBabel inside the container, other logger brands, and copying files off the microSD
   card.
-- Distance per day and heat maps. They are later phase 4 work items.
+- Heat maps. They are a later phase 4 work item.
+- Step counts, calories, a setting for the walking speeds, and walking totals in Insights or the
+  MCP server.
 - Time in areas that aren't parks, time in each land or ride, and park times in Insights,
   Collections, or the MCP server.
 - Live tracking, real-time sync, and editing track points.
@@ -339,6 +341,36 @@ segment: p1 ──step── p2 ──step── p3 ──step── p4      par
 - **The API.** Each park in `GET /api/trips/{id}` has `trailMinutes` and `trailDays`, both null
   without trail time in it.
 
+### Distance walked
+
+Tracking issue: [#217](https://github.com/bradreimer/fibotrail/issues/217).
+
+| Step speed | Counts as |
+| --- | --- |
+| 1 km/h or less | Standing still: nothing |
+| Above 1 km/h, up to 7 km/h | Walking |
+| Above 7 km/h | A ride, a car, or a train: nothing |
+
+- **The rule.** `WalkedDistance.ByDay` in `Fibotrail.Trails` is a pure function. A step between
+  two consecutive points of a segment adds its great-circle distance when its speed is walking,
+  by the table. A gap is never a step, because segments are split there. The 1 km/h floor is the
+  same as for moving time.
+- **Days.** Each step is placed on its local day, using its trail's offset from photo alignment.
+  A step across local midnight is shared between the two days by time.
+- **Two trails at once.** On one day, trails whose times overlap, such as a logger and a phone,
+  form a group, and only the trail with the most points that day counts in each group. Walking
+  isn't counted twice.
+- **On the trip page.** A day heading in the photo timeline gains the distance when the trails
+  have points that day, such as "Day 3 · Wed, Mar 17 · Orlando · 14.2 km walked". A day with no
+  trail point keeps its heading. A **Walked** tile shows the total of every day of the trails,
+  only for a trip with a trail. A distance walked always has one decimal. The **Distance** tile
+  doesn't change.
+- **Computed, never stored.** The distances are worked out when the trip page asks, from the kept
+  files and the file cache, with the park times, so the offsets are worked out once
+  ([ADR-025](../adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md)).
+- **The API.** Each day in `GET /api/trips/{id}` has `walkedKm`, null without a trail point that
+  day, and the stats have `walkedKm`, null for a trip with no trail.
+
 ### Privacy
 
 - Trail coordinates are never sent to an outside service.
@@ -417,6 +449,14 @@ segment: p1 ──step── p2 ──step── p3 ──step── p4      par
 - Park day counts in Collections and Insights don't change when a trail is added.
 - The Parks list passes the ADR-007 run-through on an iPhone.
 
+- A day with 5 km at 5 km/h and 20 km at 60 km/h shows "5.0 km walked".
+- Standing still adds nothing, and a 10-minute gap adds nothing.
+- A day with no trail points has no "walked" text in its heading.
+- The **Walked** tile is the sum of the days, and it isn't shown for a trip with no trail.
+- Two trails logged at the same time on one day count that day once.
+- The **Distance** tile is unchanged.
+- The tiles and headings pass the ADR-007 run-through on an iPhone.
+
 ## Open questions
 
 1. The GPSBabel input format (`qstarz_bl-1000`), the log file pattern (`*.bin`), and the day cut
@@ -429,3 +469,5 @@ segment: p1 ──step── p2 ──step── p3 ──step── p4      par
    files and a phone's own GPS photos.
 5. Should one trail have several offsets, for a trip across a daylight saving change or with two
    cameras? Not in this phase: the estimate picks the offset that fits most photos.
+6. Is 7 km/h the right top speed for walking? It's a first guess that leaves out a slow tram and
+   keeps a brisk walk. Check it with real logger files from a park day.

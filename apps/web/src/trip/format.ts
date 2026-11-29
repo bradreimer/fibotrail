@@ -6,6 +6,16 @@ export function formatKm(km: number): string {
   return `${km < 10 ? decimal.format(km) : number.format(km)} km`;
 }
 
+const oneDecimal = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+/** A distance walked, always with one decimal, such as "5.0 km" or "14.2 km". A day's walk is short, so the decimal matters. */
+export function formatWalkedKm(km: number): string {
+  return `${oneDecimal.format(km)} km`;
+}
+
 /** A park time from a GPS trail, such as "9 h 20 min" or "45 min". */
 export function formatParkTime(minutes: number): string {
   const hours = Math.floor(minutes / 60);
@@ -40,13 +50,28 @@ export function formatPhotoTime(localTime: string): string {
   }).format(parts(localTime));
 }
 
-/** A day heading, such as "Day 3 · Wed, Mar 17 · Orlando". */
-export function dayHeading(number: number, date: string, place: string | null): string {
+/**
+ * A day heading, such as "Day 3 · Wed, Mar 17 · Orlando", with the distance walked when the
+ * trip's GPS trails have points that day: "… · Orlando · 14.2 km walked".
+ */
+export function dayHeading(
+  number: number,
+  date: string,
+  place: string | null,
+  walkedKm: number | null = null,
+): string {
   const label = new Intl.DateTimeFormat('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
   }).format(parts(date));
-  return [`Day ${number}`, label, place].filter(Boolean).join(' · ');
+  return [
+    `Day ${number}`,
+    label,
+    place,
+    walkedKm === null ? null : `${formatWalkedKm(walkedKm)} walked`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
