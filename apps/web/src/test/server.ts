@@ -29,6 +29,7 @@ const DEFAULTS: Record<string, Answer> = {
   'GET /api/inbox': { suggestions: [], ignored: [], count: 0 },
   'GET /api/inbox/count': { count: 0 },
   'GET /api/mcp/status': { enabled: false, tools: [] },
+  'GET /api/version': { version: 'dev', commit: null },
   'GET /api/immich': { connected: true, version: '3.4.1', message: null, warning: null },
 };
 

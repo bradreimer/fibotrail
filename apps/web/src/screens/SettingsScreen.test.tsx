@@ -8,7 +8,7 @@ import { App } from '../App';
 import { SCAN_POLL_MS } from '../api/scan';
 import { fakeServer, status } from '../test/server';
 import { installMatchMedia } from '../test/window';
-import { lastScanText } from './SettingsScreen';
+import { lastScanText, shortCommit } from './SettingsScreen';
 
 const idle = {
   state: 'never',
@@ -188,6 +188,36 @@ describe('the support link in Settings', () => {
     expect(link).toHaveAttribute('href', 'https://www.buymeacoffee.com/bradreimer');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+});
+
+describe('the About section in Settings', () => {
+  it('shows the version and the short commit, linked to GitHub', async () => {
+    const commit = '88b2ecb0f1d2c3b4a5968778695a4b3c2d1e0f12';
+    fakeServer({ 'GET /api/version': { version: '0.8.0', commit } });
+    renderSettings();
+    expect(await screen.findByText('Version 0.8.0')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Commit 88b2ecb on GitHub' });
+    expect(link).toHaveTextContent('88b2ecb');
+    expect(link).toHaveAttribute(
+      'href',
+      `https://github.com/bradreimer/fibotrail/commit/${commit}`,
+    );
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expectNoAccessibilityProblems();
+  });
+
+  it('says so when a build from source has no commit', async () => {
+    fakeServer();
+    renderSettings();
+    expect(await screen.findByText('Version dev')).toBeInTheDocument();
+    expect(screen.getByText('No commit recorded')).toBeInTheDocument();
+  });
+});
+
+describe('shortCommit', () => {
+  it('keeps the first 7 characters', () => {
+    expect(shortCommit('88b2ecb0f1d2')).toBe('88b2ecb');
   });
 });
 

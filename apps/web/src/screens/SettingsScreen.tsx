@@ -11,6 +11,14 @@ import { foundText } from './InboxScreen';
 /** A plain link, not the Buy Me a Coffee widget script, so the Content-Security-Policy stays 'self'. */
 const SUPPORT_URL = 'https://www.buymeacoffee.com/bradreimer';
 
+/** Where a commit's page is. A plain link: Fibotrail itself makes no request to GitHub. */
+const COMMIT_URL = 'https://github.com/bradreimer/fibotrail/commit/';
+
+/** The first 7 characters of a commit, as git shows it. */
+export function shortCommit(commit: string): string {
+  return commit.slice(0, 7);
+}
+
 const count = new Intl.NumberFormat('en-US');
 const dateTime = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -35,6 +43,7 @@ export function SettingsScreen() {
   const scan = useScan();
   const immich = useApi('/api/immich');
   const mcp = useApi('/api/mcp/status');
+  const build = useApi('/api/version');
   const home = useApi('/api/home', undefined, scan.status?.state);
   const [changingHome, setChangingHome] = useState(false);
   const [homeResult, setHomeResult] = useState<SetHomeResponse | null>(null);
@@ -205,6 +214,37 @@ export function SettingsScreen() {
         )}
         <p className="settings__hint">
           Signing out ends your session on this device. Your trips stay as they are.
+        </p>
+      </section>
+
+      <section className="settings__section" aria-labelledby="settings-about">
+        <h2 className="state__title" id="settings-about">
+          About
+        </h2>
+        {build.loading && <Skeleton count={1} label="Loading the version" />}
+        {build.error && <p role="alert">{build.error}</p>}
+        {build.data && (
+          <>
+            <p>Version {build.data.version}</p>
+            {build.data.commit ? (
+              <p>
+                Commit{' '}
+                <a
+                  href={`${COMMIT_URL}${build.data.commit}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Commit ${shortCommit(build.data.commit)} on GitHub`}
+                >
+                  <code>{shortCommit(build.data.commit)}</code>
+                </a>
+              </p>
+            ) : (
+              <p>No commit recorded</p>
+            )}
+          </>
+        )}
+        <p className="settings__hint">
+          The version and commit of the Fibotrail image that runs on your server.
         </p>
       </section>
     </div>

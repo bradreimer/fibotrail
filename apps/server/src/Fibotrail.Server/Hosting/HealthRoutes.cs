@@ -13,7 +13,7 @@ public static class HealthRoutes
         ArgumentNullException.ThrowIfNull(configuration);
 
         // The release image sets FIBOTRAIL_VERSION. A build from source reports "dev".
-        var version = configuration["FIBOTRAIL_VERSION"] is { Length: > 0 } configured ? configured : "dev";
+        var version = BuildInfo.From(configuration).Version;
 
         app.MapGet(Route, async (FibotrailDbContext db, CancellationToken cancellationToken) =>
             await db.Database.CanConnectAsync(cancellationToken)

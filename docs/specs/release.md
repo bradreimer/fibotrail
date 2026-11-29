@@ -80,9 +80,15 @@ The README keeps its documentation and contributing sections and adds these, in 
   production runs `:latest` or a pinned `:<version>`.
 - A tag build runs only when CI passed on the tagged commit.
 - The existing publish on every `main` commit keeps working.
-- The image carries the version, so the app can show it. `/healthz` reports it. A release shows its
-  version, such as `0.1.0`. A build of `main` shows `edge-` and the first 7 characters of the
-  commit. The settings screen doesn't show it.
+- The image carries the version and the full git commit it was built from, in
+  `FIBOTRAIL_VERSION` and `FIBOTRAIL_COMMIT`, and the `org.opencontainers.image.revision` label.
+  A release shows its version, such as `0.1.0`. A build of `main` shows `edge-` and the first 7
+  characters of the commit. A build from source shows `dev` and no commit. `/healthz` reports the
+  version.
+- Settings has an **About** section, from `GET /api/version`
+  ([#206](https://github.com/bradreimer/fibotrail/issues/206)). It shows "Version 0.8.0" and
+  "Commit" with the first 7 characters, linked to the commit's page on GitHub. With no commit, it
+  says "No commit recorded". The link is plain; Fibotrail makes no request to GitHub.
 - The GHCR package is public, so a stranger can pull it without signing in.
 
 ### Gates before the tag
@@ -120,7 +126,7 @@ The tag is created only when these are met. They need the maintainer's library a
 
 ## Open questions
 
-- Where the version shows in the app: `/healthz` only, or the settings screen too. The default is
-  `/healthz` only.
+- Settled: the version shows in `/healthz` and in Settings, with the commit
+  ([#206](https://github.com/bradreimer/fibotrail/issues/206)).
 - Whether the checklist for manual accessibility checks needs an iPad pass as well as an iPhone
   pass. The default is iPhone only.

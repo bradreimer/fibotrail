@@ -4,7 +4,8 @@ name: Publish image
 # testing. The tag "latest" is for releases only and is pushed by release.yml.
 # Method: wait for the CI workflow to succeed on main, then build docker/Dockerfile for amd64 and
 # arm64 and push it with the tags "edge" and "sha-<commit>". The version in the image is
-# "edge-" and the first 7 characters of the commit, which /healthz reports.
+# "edge-" and the first 7 characters of the commit, which /healthz reports. The full commit goes
+# into the image too, and Settings shows both.
 
 on:
   workflow_run:
@@ -63,10 +64,12 @@ jobs:
           push: true
           build-args: |
             VERSION=${{ steps.version.outputs.version }}
+            COMMIT=${{ github.event.workflow_run.head_sha || github.sha }}
           tags: |
             ${{ env.IMAGE }}:edge
             ${{ env.IMAGE }}:sha-${{ github.event.workflow_run.head_sha || github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha || github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

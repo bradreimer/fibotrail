@@ -23,6 +23,7 @@ public static class RouteMap
 
         var api = app.MapGroup("/api").WithTags("Fibotrail");
         api.MapSessionRoute();
+        api.MapVersionRoute(BuildInfo.From(app.Configuration));
         api.MapImmichRoutes();
         api.MapHomeRoutes();
         api.MapInboxRoutes();

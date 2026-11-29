@@ -37,13 +37,16 @@ RUN dotnet publish src/Fibotrail.Server -c Release -a "$TARGETARCH" --no-restore
 # Stage 3 is the image that runs. It holds the ASP.NET Core runtime only.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 
-# The release workflow passes the version, such as 0.1.0. /healthz reports it.
+# The workflows pass the version, such as 0.1.0, and the full git commit. /healthz reports the
+# version, and Settings shows both. A local build without them reports "dev" and no commit.
 ARG VERSION=dev
+ARG COMMIT=
 
 # Inside the container, the server listens on port 8080.
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_EnableDiagnostics=0 \
-    FIBOTRAIL_VERSION=$VERSION
+    FIBOTRAIL_VERSION=$VERSION \
+    FIBOTRAIL_COMMIT=$COMMIT
 
 WORKDIR /app
 COPY --from=build /app ./
