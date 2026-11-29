@@ -755,6 +755,86 @@
         }
       }
     },
+    "/api/trips/{id}/trails/days": {
+      "get": {
+        "tags": [
+          "Fibotrail"
+        ],
+        "operationId": "GetTrailDays",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrailDayInfo"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/trips/{id}/trails/days/{date}": {
+      "get": {
+        "tags": [
+          "Fibotrail"
+        ],
+        "operationId": "GetTrailDay",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailDayDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/trips/{id}/trails/{trailId}/offset": {
       "put": {
         "tags": [
@@ -3832,6 +3912,28 @@
           }
         }
       },
+      "TimedPosition": {
+        "required": [
+          "latitude",
+          "longitude",
+          "localTime"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "localTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "TimelineAnswerCard": {
         "required": [
           "photoId",
@@ -4091,6 +4193,68 @@
             "items": {
               "$ref": "#/components/schemas/AlignedPhotoInfo"
             }
+          }
+        }
+      },
+      "TrailDayDetail": {
+        "required": [
+          "date",
+          "dayNumber",
+          "segments",
+          "photos"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "dayNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TimedPosition"
+              }
+            }
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlignedPhotoInfo"
+            }
+          }
+        }
+      },
+      "TrailDayInfo": {
+        "required": [
+          "date",
+          "dayNumber",
+          "pointCount"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "dayNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "pointCount": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

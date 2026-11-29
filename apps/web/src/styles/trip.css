@@ -493,3 +493,87 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--fibo-space-3);
 }
+
+/* The day chips above the trip map, and the playback controls under it. See docs/specs/gps-trails.md. */
+.day-chips {
+  display: flex;
+  gap: var(--fibo-space-2);
+  overflow-x: auto;
+  padding-bottom: var(--fibo-space-2);
+}
+
+.day-chips__chip {
+  flex: none;
+  min-width: var(--fibo-tap);
+  min-height: var(--fibo-tap);
+  padding: 0 var(--fibo-space-4);
+  border: var(--fibo-border) solid var(--fibo-mist);
+  border-radius: var(--fibo-tap);
+  background: transparent;
+  color: var(--fibo-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.day-chips__chip[aria-pressed='true'] {
+  border-color: var(--fibo-teal);
+  background: var(--fibo-teal);
+  color: var(--fibo-on-teal);
+}
+
+.day-player {
+  display: grid;
+  gap: var(--fibo-space-3);
+  margin-top: var(--fibo-space-3);
+}
+
+.day-player__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fibo-space-3);
+}
+
+.day-player__speeds {
+  display: flex;
+  gap: var(--fibo-space-2);
+}
+
+.day-player__clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.day-player__scrubber input {
+  width: 100%;
+  min-height: var(--fibo-tap);
+}
+
+.day-player__photos {
+  display: flex;
+  gap: var(--fibo-space-2);
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-player__photo {
+  display: block;
+  width: calc(var(--fibo-tap) * 1.5);
+  height: calc(var(--fibo-tap) * 1.5);
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fibo-space-2);
+  background: var(--fibo-mist);
+  cursor: pointer;
+}
+
+.day-player__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

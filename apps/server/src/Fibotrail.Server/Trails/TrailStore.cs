@@ -47,6 +47,19 @@ public sealed record TrailAlignment(int TrailId, int OffsetMinutes, OffsetSource
 /// <param name="PhotoCount">All the trip's photos.</param>
 public sealed record TripAlignment(IReadOnlyList<TrailAlignment> Trails, IReadOnlyList<string> Outside, int PhotoCount);
 
+/// <summary>A local day of a trip with trail points, for the day chips.</summary>
+/// <param name="Date">The local day, using each trail's offset.</param>
+/// <param name="DayNumber">The trip day it is, from 1, or null for a day outside the trip's dates.</param>
+public sealed record TrailDayInfo(DateOnly Date, int? DayNumber, int PointCount);
+
+/// <summary>A point of a day's line, with its local time.</summary>
+public sealed record TimedPosition(double Latitude, double Longitude, DateTime LocalTime);
+
+/// <summary>One local day of a trip's trails, for playback. Computed on request and never stored (ADR-025).</summary>
+/// <param name="Segments">The day's line in time order, split at gaps and at local midnight, with no more than 5,000 points in all.</param>
+/// <param name="Photos">The photos that land on the trails that day, in time order.</param>
+public sealed record TrailDayDetail(DateOnly Date, int? DayNumber, IReadOnlyList<IReadOnlyList<TimedPosition>> Segments, IReadOnlyList<AlignedPhotoInfo> Photos);
+
 /// <summary>An offset you chose for a trail, in minutes, or null to use the estimate.</summary>
 public sealed record OffsetChange(int? Minutes);
 
@@ -74,6 +87,9 @@ public sealed class TrailStore(FibotrailDbContext db, ServerSettings settings, T
     public const long MaxBytes = 50L * 1024 * 1024;
 
     public const int MaxNameLength = 200;
+
+    /// <summary>The most points of one day's line sent for playback, as for a whole trail.</summary>
+    public const int MaxDayPoints = TrailMath.MaxDisplayPoints;
 
     public const string TooLarge = "This file is larger than 50 MB. Split it into one file for each day with GPSBabel, then add each one.";
 
@@ -194,6 +210,72 @@ public sealed class TrailStore(FibotrailDbContext db, ServerSettings settings, T
     /// </summary>
     public async Task<TripAlignment?> AlignAsync(int tripId, int? trialTrailId, int? trialOffsetMinutes, CancellationToken cancellationToken)
     {
+        var aligned = await AlignTrailsAsync(tripId, trialTrailId, trialOffsetMinutes, cancellationToken);
+        if (aligned is null)
+        {
+            return null;
+        }
+
+        var (trails, photos) = aligned.Value;
+        var onAnyTrail = new HashSet<string>(trails.SelectMany(trail => trail.Alignment.Photos).Select(photo => photo.Id), StringComparer.Ordinal);
+        return new TripAlignment([.. trails.Select(trail => trail.Alignment)], [.. photos.Where(photo => !onAnyTrail.Contains(photo.Id)).Select(photo => photo.Id)], photos.Count);
+    }
+
+    /// <summary>The local days with trail points, in date order. Null when there's no such trip.</summary>
+    public async Task<IReadOnlyList<TrailDayInfo>?> DaysAsync(int tripId, CancellationToken cancellationToken)
+    {
+        var trip = await db.Trips.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == tripId, cancellationToken);
+        var aligned = trip is null ? null : await AlignTrailsAsync(tripId, null, null, cancellationToken);
+        if (trip is null || aligned is null)
+        {
+            return null;
+        }
+
+        return [.. TrailDays.Split(OffsetTrails(aligned.Value.Trails))
+            .Select(day => new TrailDayInfo(day.Date, DayNumber(trip, day.Date), day.Segments.Sum(segment => segment.Points.Count)))];
+    }
+
+    /// <summary>One local day's line, with times, and its photos. Null when there's no such trip or no points that day.</summary>
+    public async Task<TrailDayDetail?> DayAsync(int tripId, DateOnly date, CancellationToken cancellationToken)
+    {
+        var trip = await db.Trips.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == tripId, cancellationToken);
+        var aligned = trip is null ? null : await AlignTrailsAsync(tripId, null, null, cancellationToken);
+        if (trip is null || aligned is null)
+        {
+            return null;
+        }
+
+        var day = TrailDays.Split(OffsetTrails(aligned.Value.Trails)).FirstOrDefault(candidate => candidate.Date == date);
+        if (day.Segments is null)
+        {
+            return null;
+        }
+
+        var line = TrailMath.SimplifyKeepingTimes([.. day.Segments.Select(segment => segment.Points)], maxPoints: MaxDayPoints);
+        var segments = day.Segments.Zip(line, (segment, points) => (IReadOnlyList<TimedPosition>)[.. points.Select(point =>
+            new TimedPosition(point.Latitude, point.Longitude, TrailDays.LocalTime(point, segment.OffsetMinutes)))]).ToList();
+
+        // A photo on two trails takes its place on the first, as on the trip map.
+        var photos = aligned.Value.Trails.SelectMany(trail => trail.Alignment.Photos)
+            .Where(photo => DateOnly.FromDateTime(photo.LocalTime) == date)
+            .DistinctBy(photo => photo.Id)
+            .OrderBy(photo => photo.LocalTime)
+            .ToList();
+        return new TrailDayDetail(date, DayNumber(trip!, date), segments, photos);
+    }
+
+    private static int? DayNumber(Trip trip, DateOnly date) =>
+        date < trip.StartDate || date > trip.EndDate ? null : date.DayNumber - trip.StartDate.DayNumber + 1;
+
+    private static IEnumerable<OffsetTrail> OffsetTrails(IEnumerable<AlignedTrail> trails) =>
+        trails.Where(trail => trail.Segments is not null)
+            .Select(trail => new OffsetTrail(trail.Alignment.TrailId, trail.Alignment.OffsetMinutes, trail.Segments!));
+
+    private sealed record AlignedTrail(TrailAlignment Alignment, IReadOnlyList<IReadOnlyList<TrailPoint>>? Segments);
+
+    /// <summary>Each trail of the trip with its offset, its photos, and its full points. Null when there's no such trip.</summary>
+    private async Task<(IReadOnlyList<AlignedTrail> Trails, IReadOnlyList<AlignPhoto> Photos)?> AlignTrailsAsync(int tripId, int? trialTrailId, int? trialOffsetMinutes, CancellationToken cancellationToken)
+    {
         var trip = await db.Trips.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == tripId, cancellationToken);
         if (trip is null)
         {
@@ -205,15 +287,14 @@ public sealed class TrailStore(FibotrailDbContext db, ServerSettings settings, T
             .Select(photo => new AlignPhoto(photo.Id, photo.LocalTime, photo.Latitude, photo.Longitude))
             .ToList();
 
-        var onAnyTrail = new HashSet<string>(StringComparer.Ordinal);
-        var result = new List<TrailAlignment>();
+        var result = new List<AlignedTrail>();
         foreach (var trail in trails)
         {
             var segments = files.Get(Path.Combine(settings.TrailDirectory, trail.FileName));
             if (segments is null)
             {
                 // The line is in the row, so the trail still draws. Without its file, no photo can be placed.
-                result.Add(new TrailAlignment(trail.Id, trail.OffsetMinutes ?? 0, trail.OffsetMinutes is null ? OffsetSource.None : OffsetSource.You, null, []));
+                result.Add(new AlignedTrail(new TrailAlignment(trail.Id, trail.OffsetMinutes ?? 0, trail.OffsetMinutes is null ? OffsetSource.None : OffsetSource.You, null, []), null));
                 continue;
             }
 
@@ -227,11 +308,10 @@ public sealed class TrailStore(FibotrailDbContext db, ServerSettings settings, T
                 .Where(photo => !photo.Outside)
                 .Select(photo => new AlignedPhotoInfo(photo.Photo.Id, photo.Photo.LocalTime, photo.Position!.Latitude, photo.Position.Longitude, !photo.Photo.HasPosition))
                 .ToList();
-            onAnyTrail.UnionWith(aligned.Select(photo => photo.Id));
-            result.Add(new TrailAlignment(trail.Id, offset, source, estimate, aligned));
+            result.Add(new AlignedTrail(new TrailAlignment(trail.Id, offset, source, estimate, aligned), segments));
         }
 
-        return new TripAlignment(result, [.. photos.Where(photo => !onAnyTrail.Contains(photo.Id)).Select(photo => photo.Id)], photos.Count);
+        return (result, photos);
     }
 
     /// <summary>Saves the offset you chose for a trail, or removes it to use the estimate.</summary>

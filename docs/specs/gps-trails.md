@@ -11,8 +11,8 @@ you actually went.
 
 This spec covers phase 1 of the GPS trail design (upload, validation, storage, and display) and
 phase 2 (photo alignment: each photo placed on the trail by the time it was taken), and the
-watched folder and the GPSBabel helper of phase 3. Playback and trail analytics are later work
-items.
+watched folder, the GPSBabel helper, and per-day playback of phase 3. Trail analytics are later
+work items.
 
 ## User story
 
@@ -39,7 +39,8 @@ location.
   [ADR-025](../adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md).
 - An offset for each photo or each camera. A trail has one offset.
 - Adding a trail from the watched folder without your tap.
-- Per-day playback. It is a later phase 3 work item.
+- Playback across several days at once, speeds other than 1×, 2×, and 4×, and exporting a
+  playback as a video or GIF.
 - Running GPSBabel inside the container, other logger brands, and copying files off the microSD
   card.
 - Time per area, distance per day, and heat maps. That is phase 4.
@@ -260,6 +261,51 @@ logger folder/*.bin ──gpsbabel -i qstarz_bl-1000, track merge──▶ one t
 - **Checks.** `./scripts/check.sh` runs `shellcheck` on every script, and a test that runs this
   one with a stand-in `gpsbabel` and checks its arguments, its file names, and `--force`.
 
+### Days and playback
+
+Tracking issue: [#215](https://github.com/bradreimer/fibotrail/issues/215).
+
+```
+trail points (UTC) ──+ each trail's offset──▶ local time ──local date──▶ days (cut at local midnight)
+                                                                         │
+Day chip ──▶ GET …/trails/days/{date} ──▶ that day's line (≤ 5,000 points, each with its time) + photos
+                                           │
+                      Play (1 h per 10 s × speed) or the scrubber ──▶ dot on the map, photos passed
+```
+
+- **Days.** A day is a local day: each trail point's UTC time plus its trail's offset from photo
+  alignment (yours, else the estimate, else 0). A segment that crosses local midnight is cut
+  there. A day is numbered from the trip's first day, so it matches the photo days of the trip
+  page. A day outside the trip's dates, within the 14-hour allowance, is labeled with its date,
+  such as "Mar 19".
+- **Day chips.** Above the map, a row of chips: **All days**, then **Day 1**, **Day 2**, and so
+  on, one for each day with trail points. A day with no point has no chip, and a trip with no
+  trail has no chips. Picking a day shows only that day's trail segments and photo dots, hides
+  the photo route and the stop pins, and fits the map to the day. **All days** goes back.
+- **Playback.** With a day picked, **Play** moves a coral dot along the trail at one hour of the
+  day every 10 seconds, with **2×** and **4×**. It starts at the day's first point and stops at
+  its last. **Pause** stops it. Between two points the dot is placed in proportion to the time,
+  and in a gap between segments it waits at the last point before the gap. Each photo the dot has
+  passed shows as a thumbnail in a strip under the map, and tapping one opens the viewer on it.
+- **The scrubber.** A slider for the time of day, a minute a step, from the day's first point to
+  its last, sits under the map whenever a day is picked. It moves the dot, pauses playback, works
+  with the arrow keys, and gives a screen reader the time, such as "2:35 PM".
+- **Reduced motion.** With reduced motion on, **Play** and the speeds aren't shown, and the
+  scrubber moves the dot.
+- **Computed, never stored.** The days and a day's line are worked out on each request from the
+  kept files, like the alignment
+  ([ADR-025](../adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md)). A day's line
+  goes only to your own browser, like the trail line
+  ([ADR-024](../adr/ADR-024-a-gps-trail-is-a-kept-file-that-belongs-to-a-trips-decision.md)).
+
+#### Days API
+
+- `GET /api/trips/{id}/trails/days` returns each day with trail points, in date order: its date,
+  its day number or null, and its point count.
+- `GET /api/trips/{id}/trails/days/{date}` returns that day's segments, simplified as the trail
+  line is to no more than 5,000 points in all, each point with its local time, and the day's
+  aligned photos in time order. A date with no trail point, or an unknown trip, is 404.
+
 ### Privacy
 
 - Trail coordinates are never sent to an outside service.
@@ -319,6 +365,16 @@ logger folder/*.bin ──gpsbabel -i qstarz_bl-1000, track merge──▶ one t
   one adds to a trip without a parser error. Not yet run on real files.
 - Running the script twice changes nothing without `--force`.
 - The script passes `shellcheck`.
+
+- A trip with trails on 4 days shows chips for **All days** and **Day 1** to **Day 4**, and a day
+  with no trail points has no chip.
+- Picking **Day 2** shows only that day's trail and photos, fitted on the map.
+- **Play** moves the dot through the day at about 10 seconds an hour at 1×, and **Pause** stops
+  it. Passing a photo shows its thumbnail, and tapping it opens the viewer on that photo.
+- The scrubber moves the dot to the time it shows, and a screen reader reads the time.
+- With reduced motion on, there's no **Play**, and the scrubber works.
+- A day's response holds no more than 5,000 points.
+- The day chips and controls pass the ADR-007 run-through on an iPhone.
 
 ## Open questions
 

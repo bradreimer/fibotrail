@@ -308,6 +308,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trips/{id}/trails/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTrailDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{id}/trails/days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTrailDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trips/{id}/trails/{trailId}/offset": {
         parameters: {
             query?: never;
@@ -1315,6 +1347,14 @@ export interface components {
             strip: components["schemas"]["PhotoInfo"][];
             route: components["schemas"]["RoutePoint"][];
         };
+        TimedPosition: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: date-time */
+            localTime: string;
+        };
         TimelineAnswerCard: {
             photoId: string;
             /** Format: int32 */
@@ -1381,6 +1421,22 @@ export interface components {
             /** Format: int32 */
             estimatedOffsetMinutes: null | number;
             photos: components["schemas"]["AlignedPhotoInfo"][];
+        };
+        TrailDayDetail: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            dayNumber: null | number;
+            segments: components["schemas"]["TimedPosition"][][];
+            photos: components["schemas"]["AlignedPhotoInfo"][];
+        };
+        TrailDayInfo: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            dayNumber: null | number;
+            /** Format: int32 */
+            pointCount: number;
         };
         TrailImportAdd: {
             /** Format: int32 */
@@ -2195,6 +2251,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripAlignment"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetTrailDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrailDayInfo"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetTrailDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrailDayDetail"];
                 };
             };
             /** @description Not Found */

@@ -13,6 +13,7 @@ export default function MapViewMock({
   trails,
   photoDots,
   onPhotoDotSelect,
+  playhead,
   visited,
   onCountrySelect,
   detailCountries,
@@ -37,6 +38,7 @@ export default function MapViewMock({
       data-routes={routes ? JSON.stringify(routes) : undefined}
       data-trails={trails ? JSON.stringify(trails) : undefined}
       data-photo-dots={photoDots ? JSON.stringify(photoDots) : undefined}
+      data-playhead={playhead ? JSON.stringify(playhead) : undefined}
       data-visited={visited ? JSON.stringify(visited) : undefined}
       data-detail-countries={detailCountries ? JSON.stringify(detailCountries) : undefined}
       data-visited-regions={visitedRegions ? JSON.stringify(visitedRegions) : undefined}

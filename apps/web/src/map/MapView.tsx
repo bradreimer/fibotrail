@@ -67,6 +67,8 @@ export interface MapViewProps {
   photoDots?: readonly PhotoDot[];
   /** Called with a photo's ID when the person taps its dot. */
   onPhotoDotSelect?: (id: string) => void;
+  /** The moving dot of a day's playback. It moves without refitting the view. */
+  playhead?: Position | null;
   /** The keys of the countries to fill as visited: the ISO code, or the name when a country has none. */
   visited?: readonly string[];
   /** Called with the key of a visited country when the person taps it. */
@@ -148,6 +150,7 @@ export default function MapView({
   trails,
   photoDots,
   onPhotoDotSelect,
+  playhead,
   visited,
   onCountrySelect,
   detailCountries,
@@ -166,6 +169,7 @@ export default function MapView({
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const shown = useRef<Marker[]>([]);
+  const head = useRef<Marker | null>(null);
   const handlers = useRef({
     onDrag,
     onSelect,
@@ -353,6 +357,27 @@ export default function MapView({
     if (current.isStyleLoaded()) apply();
     else current.once('load', apply);
   }, [photoDots]);
+
+  // The playback dot is one marker that moves, so the view stays where it is.
+  useEffect(() => {
+    const current = map.current;
+    if (!current) return;
+    if (!playhead) {
+      head.current?.remove();
+      head.current = null;
+      return;
+    }
+    if (!head.current) {
+      const element = document.createElement('div');
+      element.className = 'map-marker map-marker--playhead';
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', 'Where you were at this time');
+      head.current = new Marker({ element, anchor: 'center' });
+      head.current.setLngLat([playhead.longitude, playhead.latitude]).addTo(current);
+    } else {
+      head.current.setLngLat([playhead.longitude, playhead.latitude]);
+    }
+  }, [playhead]);
 
   // Draw the route and the markers, and move the view to hold them.
   useEffect(() => {
