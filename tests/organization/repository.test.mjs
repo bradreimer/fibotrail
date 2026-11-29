@@ -18,6 +18,7 @@ import {
   checkAdr,
   checkAdrNumbering,
   checkCheckScript,
+  checkCiWorkflow,
   checkEntries,
   checkEnvExample,
   checkGuidelines,
@@ -282,14 +283,14 @@ describe('instructions', () => {
     });
   }
 
-  it('the check script runs the tests, and CI runs the check script', () => {
+  it('the check script runs the tests, and CI runs the check script and builds the image', () => {
     assertNoProblems(
       checkCheckScript(read('scripts/check.sh'), {
         hasServer: entries('apps').includes('server'),
         hasWeb: entries('apps').includes('web'),
       }).map((p) => `scripts/check.sh: ${p}`),
     );
-    assert.match(read('.github/workflows/ci.yml'), /scripts\/check\.sh/, 'CI must run scripts/check.sh');
+    assertNoProblems(checkCiWorkflow(read('.github/workflows/ci.yml')).map((p) => `ci.yml: ${p}`));
     assert.match(read('package.json'), /"test":\s*"node --test/, 'package.json needs a test script');
   });
 
