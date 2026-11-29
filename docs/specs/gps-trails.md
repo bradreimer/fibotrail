@@ -9,9 +9,10 @@ page today draws a photo route: straight lines between the stops where photos we
 logger, such as the Qstarz BL-1000ST, records a point every few seconds, so its trail shows where
 you actually went.
 
-This spec covers phase 1 of the GPS trail design (upload, validation, storage, and display) and
-phase 2 (photo alignment: each photo placed on the trail by the time it was taken). A watched
-folder and trail analytics are later work items.
+This spec covers phase 1 of the GPS trail design (upload, validation, storage, and display),
+phase 2 (photo alignment: each photo placed on the trail by the time it was taken), and the
+watched folder of phase 3. The GPSBabel helper, per-day playback, and trail analytics are later
+work items.
 
 ## User story
 
@@ -37,7 +38,9 @@ location.
   stops, distance, parks, the life map, or detection. See
   [ADR-025](../adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md).
 - An offset for each photo or each camera. A trail has one offset.
-- A watched folder, a GPSBabel helper, and per-day playback. That is phase 3.
+- A GPSBabel helper and per-day playback. They are the rest of phase 3.
+- Adding a trail from the watched folder without your tap, and writing, moving, or deleting a
+  file in that folder.
 - Time per area, distance per day, and heat maps. That is phase 4.
 - Live tracking, real-time sync, and editing track points.
 - Writing an estimated location back to Immich. That would break
@@ -187,6 +190,58 @@ photo local time ──(− offset)──▶ UTC moment ──▶ the trail's tw
 - The trail's full points are read from its kept file. The server keeps the last 8 files it read in
   memory, so the trip page doesn't read a file again for every request.
 
+### Watched folder
+
+Tracking issue: [#213](https://github.com/bradreimer/fibotrail/issues/213).
+
+```
+/import (read-only mount) ──every 60 s──▶ SHA-256 of each *.gpx ──new?──▶ trail_import row (waiting)
+                                                                            │
+Inbox ▶ GPS trails ▶ Add to trip / Choose trip ──▶ TrailStore.AddAsync ──▶ /data/trails/<random>.gpx
+                   ▶ Ignore ──▶ state ignored, never offered again
+```
+
+- **The folder.** An optional read-only mount at `/import`, set with `TRAIL_IMPORT_DIR` (default
+  `/import`). The container is read-only except `/data` and `/tmp`
+  ([ADR-006](../adr/ADR-006-one-container-on-the-immich-network.md)), so the folder is a separate
+  mount that Fibotrail only lists and reads. When the folder doesn't exist, the import is off: the
+  inbox shows no GPS trails section, and the server logs nothing about it.
+- **Reading.** A background service lists the folder when the server starts, then every 60
+  seconds, because file system events aren't reliable across Docker mounts. It reads `*.gpx`
+  files only, in any letter case, in the folder and its subfolders. A file that can't be opened,
+  such as one still being copied, is read on the next listing.
+- **Once per file.** A file is known by the SHA-256 of its bytes. The `trail_import` table holds
+  the hash, where the file was last seen, its name, the summary, the parser's message when it
+  can't be used, and the state: `waiting`, `added`, or `ignored`. A file that is renamed, moved,
+  or copied into a second folder is one row, offered once under the first path in name order. A
+  file whose bytes match a file already kept in `/data/trails/`, such as one added from a trip
+  page, isn't offered. A file is hashed again only when its size or time changes.
+- **Suggesting a trip.** The suggestion is the added trip whose days overlap the trail the
+  longest, with the 14-hour allowance of the overlap check. A tie goes to the shorter trip, then
+  the lower ID. With no overlap, there's no suggestion. The suggestion is worked out each time the
+  inbox asks, not stored, because detection rebuilds trip rows and their IDs
+  ([ADR-010](../adr/ADR-010-stops-and-routes-are-stored-with-the-trip.md)).
+- **In the inbox.** The Suggestions tab gains a **GPS trails** section. Each file shows its name,
+  dates, distance, and "Suggested trip: <name>" or "No trip in your library has these dates.",
+  with **Add to trip** (only when there's a suggestion), **Choose trip**, and **Ignore**. A file
+  that can't be parsed shows the parser's plain message and **Ignore** only. A file taken out of
+  the folder isn't shown, and comes back if it's put back.
+- **Adding.** **Add to trip** and **Choose trip** read the file, check that its hash still
+  matches, and add it through the same `TrailStore.AddAsync` path as an upload, so the file is
+  copied into `/data/trails/` byte for byte. The file in `/import` is never changed. Only an
+  added trip can be chosen.
+- **No auto-add.** Nothing is attached without your tap. The state is your decision, kept apart
+  from detected data ([ADR-002](../adr/ADR-002-decisions-are-stored-separately-from-detected-data.md)).
+
+#### Watched folder API
+
+- `GET /api/trail-imports` returns `{ enabled, files }`: whether the folder exists, and the
+  waiting files, oldest first, each with its summary or problem and the suggested trip.
+- `POST /api/trail-imports/{id}/add` with `{ "tripId": 7 }` adds the file to that trip and
+  returns the trail. A file that can't be used, a trip that isn't in the library, or a file that
+  is gone or changed is refused with 400 and a plain message.
+- `POST /api/trail-imports/{id}/ignore` hides the file for good.
+
 ### Privacy
 
 - Trail coordinates are never sent to an outside service.
@@ -233,6 +288,17 @@ photo local time ──(− offset)──▶ UTC moment ──▶ the trail's tw
   offset changes.
 - The Adjust time sheet passes the ADR-007 run-through on an iPhone.
 
+- With `/import` missing, the inbox shows no GPS trails section, and the server logs nothing
+  about it.
+- A GPX file dropped into `/import` appears in the inbox within 2 minutes, with its dates,
+  distance, and the trip whose dates it overlaps.
+- **Add to trip** adds the trail to that trip, the trip map draws it, and the file in `/import` is
+  unchanged. **Choose trip** adds it to another added trip.
+- **Ignore** hides the file, and it doesn't come back after a restart or a rename.
+- The same file in two subfolders is offered once.
+- A malformed file shows the parser's plain message and can be ignored.
+- The inbox section passes the ADR-007 run-through on an iPhone.
+
 ## Open questions
 
 1. The exact GPSBabel command and options for the BL-1000 format aren't confirmed yet. Verify with
@@ -244,3 +310,6 @@ photo local time ──(− offset)──▶ UTC moment ──▶ the trail's tw
    files and a phone's own GPS photos.
 5. Should one trail have several offsets, for a trip across a daylight saving change or with two
    cameras? Not in this phase: the estimate picks the offset that fits most photos.
+6. Is 60 seconds the right interval for listing the folder? It's a first guess that keeps a
+   folder of a year of daily files cheap: each file is hashed once, then only its size and time
+   are checked.

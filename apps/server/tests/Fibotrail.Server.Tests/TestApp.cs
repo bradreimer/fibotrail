@@ -89,7 +89,9 @@ public sealed class TestApp : IAsyncDisposable
     {
         folder ??= Directory.CreateTempSubdirectory("fibotrail-test-").FullName;
         immich ??= new FakeImmichServer();
-        var settings = new ServerSettings(folder, new Uri("http://immich.invalid:2283"), FakeImmichServer.Key, externalUrl is null ? null : new Uri(externalUrl), mcpToken: mcpToken);
+
+        // The import folder is "import" in the data folder, and missing until a test creates it.
+        var settings = new ServerSettings(folder, new Uri("http://immich.invalid:2283"), FakeImmichServer.Key, externalUrl is null ? null : new Uri(externalUrl), mcpToken: mcpToken, trailImportDirectory: Path.Combine(folder, "import"));
         var time = new FakeTime();
         var delay = new FakeDelay();
 

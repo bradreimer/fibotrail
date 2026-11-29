@@ -27,10 +27,10 @@ public class TrailTests
     }
 
     /// <summary>A walk north in Orlando: one point every 5 seconds, 7 m apart.</summary>
-    private static IEnumerable<(DateTime Time, double Latitude, double Longitude)> Walk(DateTime start, int points, double latitude = 28.4) =>
+    internal static IEnumerable<(DateTime Time, double Latitude, double Longitude)> Walk(DateTime start, int points, double latitude = 28.4) =>
         Enumerable.Range(0, points).Select(index => (start.AddSeconds(index * 5), latitude + (index * 0.007 / 111.195), -81.55));
 
-    private static string Gpx(params IEnumerable<(DateTime Time, double Latitude, double Longitude)>[] segments)
+    internal static string Gpx(params IEnumerable<(DateTime Time, double Latitude, double Longitude)>[] segments)
     {
         var text = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"GPSBabel\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk>");
         foreach (var segment in segments)

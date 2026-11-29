@@ -340,6 +340,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trail-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTrailImports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trail-imports/{id}/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddTrailImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trail-imports/{id}/ignore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["IgnoreTrailImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/map": {
         parameters: {
             query?: never;
@@ -1249,6 +1297,15 @@ export interface components {
             passport: components["schemas"]["StampsPassportView"][];
             stats: components["schemas"]["GameStats"];
         };
+        SuggestedTrip: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+        };
         Suggestion: {
             /** Format: int32 */
             id: number;
@@ -1333,6 +1390,30 @@ export interface components {
             /** Format: int32 */
             estimatedOffsetMinutes: null | number;
             photos: components["schemas"]["AlignedPhotoInfo"][];
+        };
+        TrailImportAdd: {
+            /** Format: int32 */
+            tripId: number;
+        };
+        TrailImportInfo: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            path: string;
+            /** Format: date-time */
+            startUtc: null | string;
+            /** Format: date-time */
+            endUtc: null | string;
+            /** Format: double */
+            distanceKm: null | number;
+            /** Format: int32 */
+            pointCount: null | number;
+            problem: null | string;
+            suggested: null | components["schemas"]["SuggestedTrip"];
+        };
+        TrailImportList: {
+            enabled: boolean;
+            files: components["schemas"]["TrailImportInfo"][];
         };
         TrailInfo: {
             /** Format: int32 */
@@ -2173,6 +2254,95 @@ export interface operations {
             path: {
                 id: number;
                 trailId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetTrailImports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrailImportList"];
+                };
+            };
+        };
+    };
+    AddTrailImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrailImportAdd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrailInfo"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IgnoreTrailImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
             };
             cookie?: never;
         };

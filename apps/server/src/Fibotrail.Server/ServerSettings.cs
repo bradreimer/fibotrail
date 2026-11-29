@@ -11,6 +11,8 @@ public sealed class ServerSettings
     public const string ImmichTimeoutVariable = "IMMICH_TIMEOUT_SECONDS";
     public const string DataDirectoryVariable = "FIBOTRAIL_DATA_DIR";
     public const string McpTokenVariable = "MCP_TOKEN";
+    public const string TrailImportDirectoryVariable = "TRAIL_IMPORT_DIR";
+    public const string DefaultTrailImportDirectory = "/import";
     public const int MinMcpTokenLength = 32;
     public const int DefaultImmichTimeoutSeconds = 30;
     public const int MaxImmichTimeoutSeconds = 600;
@@ -22,8 +24,10 @@ public sealed class ServerSettings
         string? immichApiKey = null,
         Uri? immichExternalUrl = null,
         int immichTimeoutSeconds = DefaultImmichTimeoutSeconds,
-        string? mcpToken = null)
+        string? mcpToken = null,
+        string? trailImportDirectory = null)
     {
+        TrailImportDirectory = string.IsNullOrWhiteSpace(trailImportDirectory) ? DefaultTrailImportDirectory : trailImportDirectory;
         McpToken = string.IsNullOrWhiteSpace(mcpToken) ? null : mcpToken;
         DataDirectory = dataDirectory;
         ImmichUrl = immichUrl;
@@ -60,6 +64,12 @@ public sealed class ServerSettings
 
     /// <summary>The GPX files you added to trips, kept byte for byte. See docs/specs/gps-trails.md.</summary>
     public string TrailDirectory => Path.Combine(DataDirectory, "trails");
+
+    /// <summary>
+    /// The watched folder of GPX files, an optional read-only mount. Fibotrail only lists and reads
+    /// it. When it doesn't exist, the import is off. See docs/specs/gps-trails.md#watched-folder.
+    /// </summary>
+    public string TrailImportDirectory { get; }
 
     public string DatabasePath => Path.Combine(DataDirectory, "fibotrail.db");
 
@@ -133,6 +143,6 @@ public sealed class ServerSettings
 
         return problems.Count > 0
             ? (null, problems)
-            : (new ServerSettings(dataDirectory, immichUrl, immichApiKey, externalUrl, timeoutSeconds, mcpToken), problems);
+            : (new ServerSettings(dataDirectory, immichUrl, immichApiKey, externalUrl, timeoutSeconds, mcpToken, configuration[TrailImportDirectoryVariable]), problems);
     }
 }

@@ -10,6 +10,7 @@ import { useApi } from '../api/useApi';
 import { HomeSetup, type SetHomeResponse } from '../home/HomeSetup';
 import { AddTripSheet } from '../inbox/AddTripSheet';
 import { SuggestionCard, type Suggestion } from '../inbox/SuggestionCard';
+import { TrailImports } from '../inbox/TrailImports';
 import { EmptyState } from '../states/EmptyState';
 import { ErrorState } from '../states/ErrorState';
 import { Skeleton } from '../states/Skeleton';
@@ -228,6 +229,10 @@ export function InboxScreen() {
             }
           />
         ))}
+
+        {tab === 'inbox' && (
+          <TrailImports csrfToken={session?.csrfToken ?? null} refreshKey={inbox.data} />
+        )}
 
         {tab === 'inbox' && cards!.length > 0 && (
           <p className="settings__hint">

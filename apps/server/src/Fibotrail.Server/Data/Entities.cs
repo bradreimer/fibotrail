@@ -399,3 +399,53 @@ public sealed class Trail
 
     public DateTime AddedAt { get; set; }
 }
+
+public enum TrailImportState
+{
+    /// <summary>Offered in the inbox, waiting for your tap.</summary>
+    Waiting,
+
+    /// <summary>You added it to a trip, or the same file was added from a trip page.</summary>
+    Added,
+
+    /// <summary>You chose Ignore. It's never offered again.</summary>
+    Ignored,
+}
+
+/// <summary>
+/// A GPX file found in the watched import folder. A file is known by the SHA-256 of its bytes, so
+/// a file that is renamed, moved, or copied into a second folder is one row and is offered once.
+/// The state is your decision, and the folder is never written. See docs/specs/gps-trails.md.
+/// </summary>
+public sealed class TrailImport
+{
+    public int Id { get; set; }
+
+    /// <summary>The SHA-256 of the file's bytes, as lowercase hex.</summary>
+    public required string Sha256 { get; set; }
+
+    /// <summary>Where the file was last seen, relative to the import folder, with forward slashes.</summary>
+    public required string RelativePath { get; set; }
+
+    /// <summary>The file's name, without its folder.</summary>
+    public required string OriginalName { get; set; }
+
+    public TrailImportState State { get; set; }
+
+    /// <summary>The first point's time, in UTC. Null when the file can't be read.</summary>
+    public DateTime? StartUtc { get; set; }
+
+    public DateTime? EndUtc { get; set; }
+
+    public double? DistanceKm { get; set; }
+
+    public int? MovingSeconds { get; set; }
+
+    public int? PointCount { get; set; }
+
+    /// <summary>Why the file can't be used, in plain words. Null when it can.</summary>
+    public string? Problem { get; set; }
+
+    /// <summary>When the folder first held the file, in UTC.</summary>
+    public DateTime FoundAt { get; set; }
+}

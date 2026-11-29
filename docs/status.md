@@ -33,6 +33,16 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#213](https://github.com/bradreimer/fibotrail/issues/213) **Watched folder** for GPS trails
+  ([spec](specs/gps-trails.md#watched-folder)). An optional read-only mount at `/import`
+  (`TRAIL_IMPORT_DIR`) is listed at startup and every 60 seconds. Each `*.gpx` file, in any
+  subfolder, gets one `trail_import` row by its SHA-256, so a renamed or copied file is offered
+  once, and a file already kept as a trail isn't offered. The Suggestions tab of the inbox gains a
+  **GPS trails** section with the trip whose days overlap the trail the longest, and **Add to
+  trip**, **Choose trip**, and **Ignore**. Adding goes through the upload path, so the file is
+  copied into `/data/trails/` and the folder is never written. Checked in tests only, not yet with
+  a real mount or on a phone.
+
 - [#211](https://github.com/bradreimer/fibotrail/issues/211) **Image build on every pull request**
   ([spec](specs/quality-gates.md#the-image-build)). CI has a second job that builds
   `docker/Dockerfile` for amd64 with the GitHub Actions cache and pushes nothing, so a broken

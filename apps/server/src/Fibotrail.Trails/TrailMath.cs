@@ -137,6 +137,37 @@ public static class TrailMath
         return trail.Start < to && trail.End > from;
     }
 
+    /// <summary>
+    /// How long the trail's time span shares with the trip's days, with the same 14-hour allowance
+    /// as <see cref="Overlaps"/>. Zero when they don't overlap.
+    /// </summary>
+    public static TimeSpan OverlapWith(TrailSummary trail, DateOnly tripStart, DateOnly tripEnd)
+    {
+        ArgumentNullException.ThrowIfNull(trail);
+        var from = tripStart.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) - ZoneAllowance;
+        var to = tripEnd.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) + ZoneAllowance;
+        var start = trail.Start > from ? trail.Start : from;
+        var end = trail.End < to ? trail.End : to;
+        return end > start ? end - start : TimeSpan.Zero;
+    }
+
+    /// <summary>
+    /// The trip a trail most likely belongs to: the one whose days overlap the trail the longest.
+    /// A tie goes to the shorter trip, then to the lower ID. Null when no trip overlaps.
+    /// </summary>
+    public static int? SuggestTrip(TrailSummary trail, IEnumerable<TripDates> trips)
+    {
+        ArgumentNullException.ThrowIfNull(trail);
+        ArgumentNullException.ThrowIfNull(trips);
+        return trips
+            .Where(trip => Overlaps(trail, trip.Start, trip.End))
+            .OrderByDescending(trip => OverlapWith(trail, trip.Start, trip.End))
+            .ThenBy(trip => trip.End.DayNumber - trip.Start.DayNumber)
+            .ThenBy(trip => trip.Id)
+            .Select(trip => (int?)trip.Id)
+            .FirstOrDefault();
+    }
+
     /// <summary>Every <paramref name="stride"/>th point, and always the last one.</summary>
     private static List<TrailPoint> Thin(IReadOnlyList<TrailPoint> segment, int stride)
     {

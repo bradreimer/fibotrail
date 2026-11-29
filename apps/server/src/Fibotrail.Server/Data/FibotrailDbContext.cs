@@ -35,6 +35,8 @@ public sealed class FibotrailDbContext(DbContextOptions<FibotrailDbContext> opti
 
     public DbSet<Trail> Trails => Set<Trail>();
 
+    public DbSet<TrailImport> TrailImports => Set<TrailImport>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Credential>(entity =>
@@ -119,6 +121,14 @@ public sealed class FibotrailDbContext(DbContextOptions<FibotrailDbContext> opti
             entity.ToTable("trail");
             entity.HasIndex(trail => trail.DecisionId);
             entity.HasOne<Decision>().WithMany().HasForeignKey(trail => trail.DecisionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // One row per file contents, however many names and folders it has.
+        modelBuilder.Entity<TrailImport>(entity =>
+        {
+            entity.ToTable("trail_import");
+            entity.HasIndex(import => import.Sha256).IsUnique();
+            entity.Property(import => import.State).HasConversion<string>();
         });
 
         modelBuilder.Entity<ScanRun>(entity =>

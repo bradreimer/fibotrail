@@ -28,6 +28,7 @@ const DEFAULTS: Record<string, Answer> = {
   'GET /api/home': { confirmed: null, suggestion: null, hasPositions: false, photoCount: 0 },
   'GET /api/inbox': { suggestions: [], ignored: [], count: 0 },
   'GET /api/inbox/count': { count: 0 },
+  'GET /api/trail-imports': { enabled: false, files: [] },
   'GET /api/mcp/status': { enabled: false, tools: [] },
   'GET /api/version': { version: 'dev', commit: null },
   'GET /api/immich': { connected: true, version: '3.4.1', message: null, warning: null },

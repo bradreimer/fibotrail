@@ -29,6 +29,7 @@ public static class RouteMap
         api.MapInboxRoutes();
         api.MapTripRoutes();
         api.MapTrailRoutes();
+        api.MapTrailImportRoutes();
         api.MapMapRoutes();
         api.MapInsightsRoutes();
         api.MapCollectionRoutes();

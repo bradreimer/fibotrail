@@ -277,3 +277,63 @@
     animation: none;
   }
 }
+
+/* The GPS trails section: files from the watched import folder. See docs/specs/gps-trails.md. */
+.trail-imports {
+  display: grid;
+  gap: var(--fibo-space-3);
+}
+
+.trail-imports__heading {
+  margin: 0;
+}
+
+.trail-imports__status:empty {
+  display: none;
+}
+
+.trail-imports__list {
+  display: grid;
+  gap: var(--fibo-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trail-imports__file {
+  display: grid;
+  gap: var(--fibo-space-1);
+}
+
+.trail-imports__name {
+  overflow-wrap: anywhere;
+}
+
+.trail-imports__detail {
+  font-size: var(--fibo-text-caption);
+  color: var(--fibo-ink-muted);
+}
+
+.trail-imports__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fibo-space-2);
+  margin-top: var(--fibo-space-2);
+}
+
+.trail-imports__trips {
+  display: grid;
+  gap: var(--fibo-space-2);
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.trail-imports__trip {
+  display: flex;
+  align-items: center;
+  gap: var(--fibo-space-3);
+  min-height: var(--fibo-tap);
+}
