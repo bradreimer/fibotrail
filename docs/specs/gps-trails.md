@@ -11,8 +11,8 @@ you actually went.
 
 This spec covers phase 1 of the GPS trail design (upload, validation, storage, and display) and
 phase 2 (photo alignment: each photo placed on the trail by the time it was taken), and the
-watched folder, the GPSBabel helper, and per-day playback of phase 3. Trail analytics are later
-work items.
+watched folder, the GPSBabel helper, and per-day playback of phase 3, and the time in each park
+of phase 4. Distance per day and heat maps are later work items.
 
 ## User story
 
@@ -43,7 +43,9 @@ location.
   playback as a video or GIF.
 - Running GPSBabel inside the container, other logger brands, and copying files off the microSD
   card.
-- Time per area, distance per day, and heat maps. That is phase 4.
+- Distance per day and heat maps. They are later phase 4 work items.
+- Time in areas that aren't parks, time in each land or ride, and park times in Insights,
+  Collections, or the MCP server.
 - Live tracking, real-time sync, and editing track points.
 - Writing an estimated location back to Immich. That would break
   [ADR-001](../adr/ADR-001-immich-is-read-only.md) and needs its own ADR first.
@@ -306,6 +308,37 @@ Day chip ──▶ GET …/trails/days/{date} ──▶ that day's line (≤ 5,0
   line is to no more than 5,000 points in all, each point with its local time, and the day's
   aligned photos in time order. A date with no trail point, or an unknown trip, is 404.
 
+### Time in each park
+
+Tracking issue: [#216](https://github.com/bradreimer/fibotrail/issues/216).
+
+```
+segment: p1 ──step── p2 ──step── p3 ──step── p4      park of each point: A A A ─ (none)
+                counts      counts     doesn't count: it leaves the park
+```
+
+- **The rule.** `ParkTimes.Measure` in `Fibotrail.Trails` is a pure function of the trail's
+  segments, each trail's offset, and a park lookup. A step between two consecutive points of a
+  segment counts toward a park when both points are in that park. A step that leaves or enters a
+  park doesn't count, and a step across a gap is never a step, because segments are split there.
+- **In a park.** "In a park" is what `ParkLookup.Find` says, the same rule as for photos: inside
+  the boundary or within its 50 m buffer, with the nearer park winning
+  ([collections.md](collections.md#boundaries)).
+- **Days.** Each step is placed on its local day, using the trail's offset from photo alignment.
+  A step across local midnight is split between the two days.
+- **On the trip page.** Each park in the **Parks** list with trail time gains it, such as "Magic
+  Kingdom · 9 h 20 min over 2 days", or "EPCOT · 3 h 00 min" for one day, with a second caption,
+  "Time from the GPS trail". The source caption stays "From photos" or "Marked by you". A park
+  with no trail time keeps its line. A park only on the trail, not visited by photos or marked,
+  isn't added.
+- **Computed, never stored.** The times are worked out when the trip page asks, from the kept
+  files and the file cache, like the alignment
+  ([ADR-025](../adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md)). Park days still
+  come from photos only ([ADR-013](../adr/ADR-013-park-days-are-derived-from-stored-photo-positions.md)),
+  so Collections and Insights don't change when a trail is added.
+- **The API.** Each park in `GET /api/trips/{id}` has `trailMinutes` and `trailDays`, both null
+  without trail time in it.
+
 ### Privacy
 
 - Trail coordinates are never sent to an outside service.
@@ -375,6 +408,14 @@ Day chip ──▶ GET …/trails/days/{date} ──▶ that day's line (≤ 5,0
 - With reduced motion on, there's no **Play**, and the scrubber works.
 - A day's response holds no more than 5,000 points.
 - The day chips and controls pass the ADR-007 run-through on an iPhone.
+
+- A trail that spends 3 hours inside the Magic Kingdom boundary and 1 hour outside shows "Magic
+  Kingdom · 3 h 00 min", to within 1 minute.
+- A 10-minute gap inside a park doesn't count.
+- A trail that crosses from one park to the next counts each park only for the steps inside it.
+- A park visited by photos but not on the trail keeps its line with no time.
+- Park day counts in Collections and Insights don't change when a trail is added.
+- The Parks list passes the ADR-007 run-through on an iPhone.
 
 ## Open questions
 

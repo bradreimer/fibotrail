@@ -6,6 +6,13 @@ export function formatKm(km: number): string {
   return `${km < 10 ? decimal.format(km) : number.format(km)} km`;
 }
 
+/** A park time from a GPS trail, such as "9 h 20 min" or "45 min". */
+export function formatParkTime(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours === 0 ? `${rest} min` : `${hours} h ${String(rest).padStart(2, '0')} min`;
+}
+
 /** The length of a video, such as "0:09" or "5:23". */
 export function formatDuration(ms: number): string {
   const seconds = Math.round(ms / 1000);

@@ -4670,6 +4670,20 @@
           },
           "source": {
             "type": "string"
+          },
+          "trailMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "trailDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

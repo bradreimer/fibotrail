@@ -264,6 +264,24 @@ public sealed class TrailStore(FibotrailDbContext db, ServerSettings settings, T
         return new TrailDayDetail(date, DayNumber(trip!, date), segments, photos);
     }
 
+    /// <summary>
+    /// The time the trip's trails spent in each park, by the park lookup of the collections.
+    /// Computed on request from the kept files, never stored, and it never changes park days
+    /// (ADR-013, ADR-025). Empty when the trip has no trail.
+    /// </summary>
+    public async Task<IReadOnlyList<ParkTime>> ParkTimesAsync(int tripId, Fibotrail.Detection.Parks.ParkLookup lookup, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lookup);
+        var trip = await db.Trips.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == tripId, cancellationToken);
+        if (trip is null || !await db.Trails.AnyAsync(trail => db.Decisions.Any(decision => decision.Id == trail.DecisionId && decision.Fingerprint == trip.Fingerprint), cancellationToken))
+        {
+            return [];
+        }
+
+        var aligned = await AlignTrailsAsync(tripId, null, null, cancellationToken);
+        return aligned is null ? [] : ParkTimes.Measure(OffsetTrails(aligned.Value.Trails), (latitude, longitude) => lookup.Find(latitude, longitude)?.Id);
+    }
+
     private static int? DayNumber(Trip trip, DateOnly date) =>
         date < trip.StartDate || date > trip.EndDate ? null : date.DayNumber - trip.StartDate.DayNumber + 1;
 
