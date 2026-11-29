@@ -33,6 +33,15 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#213](https://github.com/bradreimer/fibotrail/issues/213) A **watched folder** for GPX files
+  ([spec](specs/gps-trails.md#watched-folder)). Mount a folder read-only at `/import`, and every
+  60 seconds Fibotrail records each new `.gpx` file there, known by the SHA-256 of its bytes. The
+  Inbox shows each waiting file with its dates, distance, and the added trip it overlaps most, with
+  **Add to trip**, **Choose trip**, and **Ignore**. Nothing is added without your tap, and the
+  folder is never written. A renamed or copied file isn't offered again, and a file that a trip
+  already has isn't offered. With no folder, the feature is off. Checked in tests only, not yet
+  with a real Docker mount or on a phone.
+
 - [#211](https://github.com/bradreimer/fibotrail/issues/211) **Image build on every pull request**
   ([spec](specs/quality-gates.md#the-image-build)). CI has a second job that builds
   `docker/Dockerfile` for amd64 with the GitHub Actions cache and pushes nothing, so a broken
