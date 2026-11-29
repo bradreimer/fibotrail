@@ -28,6 +28,7 @@ import {
   checkKnowledgeName,
   checkMentions,
   checkReadme,
+  checkSelfHosting,
   checkPublishWorkflow,
   checkReleaseWorkflow,
   checkSpec,
@@ -85,8 +86,15 @@ describe('secrets', () => {
 });
 
 describe('README', () => {
-  it('has the release sections and documents every variable and permission', () => {
-    assertNoProblems(checkReadme(read('README.md'), read('.env.example')).map((p) => `README.md: ${p}`));
+  it('shows the product, then has the user sections in order', () => {
+    assertNoProblems(checkReadme(read('README.md')).map((p) => `README.md: ${p}`));
+  });
+});
+
+describe('self-hosting document', () => {
+  it('has the operator sections and documents every variable and permission', () => {
+    const file = 'docs/knowledge/self-hosting.md';
+    assertNoProblems(checkSelfHosting(read(file), read('.env.example')).map((p) => `${file}: ${p}`));
   });
 });
 

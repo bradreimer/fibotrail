@@ -18,6 +18,7 @@ import {
   checkKnowledgeName,
   checkMentions,
   checkReadme,
+  checkSelfHosting,
   checkCiWorkflow,
   checkPublishWorkflow,
   checkReleaseWorkflow,
@@ -284,30 +285,58 @@ describe('checkTestProjects', () => {
 });
 
 describe('checkReadme', () => {
-  const env = '# asset.read only\nIMMICH_URL=x\n# FIBOTRAIL_DATA_DIR=/data\n';
-  const readme = (titles, extra = '') =>
-    titles.map((title) => `## ${title}\n`).join('\n') + extra;
-  const all = [
-    'Install',
-    'Configuration',
-    'API key permissions',
-    'Backup',
-    'Privacy',
-    'Updating and resetting',
-  ];
-  const full = readme(all, '`IMMICH_URL` `FIBOTRAIL_DATA_DIR` `asset.read`');
+  const shot = '![The trips list](docs/knowledge/images/trips.webp)\n';
+  const sections = ['Install', 'Get started', 'Documentation', 'Credits', 'License'];
+  const readme = (titles, before = shot) =>
+    `# Fibotrail\n\n${before}\n` + titles.map((title) => `## ${title}\n\nText.\n`).join('\n');
 
-  it('passes a README with every section, variable, and permission', () => {
-    assert.deepEqual(checkReadme(full, env), []);
+  it('passes a README with a screenshot first and every section in order', () => {
+    assert.deepEqual(checkReadme(readme(sections)), []);
   });
 
   it('rejects a missing or misordered section', () => {
-    assert.match(checkReadme(readme(all.slice(1), '`IMMICH_URL` `FIBOTRAIL_DATA_DIR` `asset.read`'), env).join(), /sections must include/);
-    assert.match(checkReadme(readme([...all].reverse()), env).join(), /sections must include/);
+    assert.match(checkReadme(readme(sections.slice(1))).join(), /sections must include/);
+    assert.match(checkReadme(readme(['Get started', 'Install', 'Documentation', 'Credits', 'License'])).join(), /sections must include/);
+  });
+
+  it('rejects a section after License', () => {
+    assert.match(checkReadme(readme([...sections, 'Backup'])).join(), /License must be the last section/);
+  });
+
+  it('rejects a README whose first image comes after Install', () => {
+    const late = readme(sections, '').replace('## Get started', `${shot}\n## Get started`);
+    assert.match(checkReadme(late).join(), /screenshot must come before the Install section/);
+    assert.match(checkReadme(readme(sections, '')).join(), /screenshot must come before/);
+  });
+
+  it('ignores an image inside a code block', () => {
+    const fenced = readme(sections, `\`\`\`md\n${shot}\`\`\`\n`);
+    assert.match(checkReadme(fenced).join(), /screenshot must come before/);
+  });
+
+  it('rejects an image without alt text', () => {
+    assert.match(checkReadme(readme(sections, '![](a.webp)\n')).join(), /every image needs alt text/);
+  });
+});
+
+describe('checkSelfHosting', () => {
+  const env = '# asset.read only\nIMMICH_URL=x\n# FIBOTRAIL_DATA_DIR=/data\n';
+  const doc = (titles, extra = '') =>
+    titles.map((title) => `## ${title}\n`).join('\n') + extra;
+  const all = ['Configuration', 'API key permissions', 'Backup', 'Privacy', 'Updating and resetting'];
+  const names = '`IMMICH_URL` `FIBOTRAIL_DATA_DIR` `asset.read`';
+
+  it('passes a document with every section, variable, and permission', () => {
+    assert.deepEqual(checkSelfHosting(doc(['Install with Docker Compose', ...all], names), env), []);
+  });
+
+  it('rejects a missing or misordered section', () => {
+    assert.match(checkSelfHosting(doc(all.slice(1), names), env).join(), /sections must include/);
+    assert.match(checkSelfHosting(doc([...all].reverse(), names), env).join(), /sections must include/);
   });
 
   it('rejects an undocumented variable or permission', () => {
-    const problems = checkReadme(readme(all), env).join();
+    const problems = checkSelfHosting(doc(all), env).join();
     assert.match(problems, /variable IMMICH_URL/);
     assert.match(problems, /variable FIBOTRAIL_DATA_DIR/);
     assert.match(problems, /permission asset\.read/);

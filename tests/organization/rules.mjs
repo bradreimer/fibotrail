@@ -336,8 +336,31 @@ export function checkEnvExample(text) {
   return problems;
 }
 
-export const README_SECTIONS = [
-  'Install',
+export const README_SECTIONS = ['Install', 'Get started', 'Documentation', 'Credits', 'License'];
+
+/**
+ * The README is for users (#227): it shows the product before the install step, has the user
+ * sections in order with License last, and gives every image alt text.
+ */
+export function checkReadme(readme) {
+  const problems = [];
+  const all = headings(readme, 2);
+  const found = all.filter((title) => README_SECTIONS.includes(title));
+  if (!sameList(found, README_SECTIONS)) {
+    problems.push(`sections must include [${README_SECTIONS.join(', ')}] in that order, found [${found.join(', ')}]`);
+  }
+  if (all.length > 0 && all.at(-1) !== 'License') problems.push('License must be the last section');
+  const text = stripCodeBlocks(readme);
+  const install = text.search(/^## Install$/m);
+  const images = [...text.matchAll(/!\[([^\]]*)\]\(/g)];
+  if (!images.some((match) => install === -1 || match.index < install)) {
+    problems.push('a screenshot must come before the Install section');
+  }
+  if (images.some((match) => match[1].trim() === '')) problems.push('every image needs alt text');
+  return problems;
+}
+
+export const SELF_HOSTING_SECTIONS = [
   'Configuration',
   'API key permissions',
   'Backup',
@@ -346,25 +369,25 @@ export const README_SECTIONS = [
 ];
 
 /**
- * The README has the release sections in order, documents every variable in .env.example, and
- * names every permission the .env.example comment lists.
+ * The self-hosting document has the operator sections in order, documents every variable in
+ * .env.example, and names every permission the .env.example comment lists.
  */
-export function checkReadme(readme, envExample) {
+export function checkSelfHosting(doc, envExample) {
   const problems = [];
-  const found = headings(readme, 2).filter((title) => README_SECTIONS.includes(title));
-  if (!sameList(found, README_SECTIONS)) {
-    problems.push(`sections must include [${README_SECTIONS.join(', ')}] in that order, found [${found.join(', ')}]`);
+  const found = headings(doc, 2).filter((title) => SELF_HOSTING_SECTIONS.includes(title));
+  if (!sameList(found, SELF_HOSTING_SECTIONS)) {
+    problems.push(`sections must include [${SELF_HOSTING_SECTIONS.join(', ')}] in that order, found [${found.join(', ')}]`);
   }
   const names = envExample
     .split('\n')
     .map((line) => line.match(/^#?\s*([A-Z][A-Z0-9_]*)=/)?.[1])
     .filter(Boolean);
   for (const name of names) {
-    if (!readme.includes(`\`${name}\``)) problems.push(`variable ${name} isn't documented`);
+    if (!doc.includes(`\`${name}\``)) problems.push(`variable ${name} isn't documented`);
   }
   const permissions = envExample.match(/\b(?:asset|album)\.[a-z]+\b/g) ?? [];
   for (const permission of new Set(permissions)) {
-    if (!readme.includes(`\`${permission}\``)) problems.push(`permission ${permission} isn't documented`);
+    if (!doc.includes(`\`${permission}\``)) problems.push(`permission ${permission} isn't documented`);
   }
   return problems;
 }

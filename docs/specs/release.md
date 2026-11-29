@@ -52,24 +52,38 @@ The design document sets three rules. Each gets a check.
 
 ### README
 
-The README keeps its documentation and contributing sections and adds these, in this order:
+The README, rewritten for users in
+[#227](https://github.com/bradreimer/fibotrail/issues/227), has these parts, in this order:
 
-1. **What Fibotrail is.** Two sentences, and the statement that Immich is never written to.
-2. **Install.** The prerequisites (a running Immich, Docker), the steps from
-   `docker/compose.example.yml`, and the first-run password.
-3. **Configuration.** Every variable in `.env.example`, with its default and what it does.
-4. **API key permissions.** The four read-only permissions: `asset.read`, `asset.view`,
+1. **What Fibotrail is.** One or two sentences, and the statement that the library never changes.
+2. **Screenshots** of the real app, before any install step.
+3. **Up to three features**, as what you get.
+4. **Install.** The prerequisites (a running Immich, Docker), one `docker run` command, the
+   first-run password, and how to stop, start, and remove Fibotrail.
+5. **Get started.** The first scan, the home location, the Inbox, and a table of the screens,
+   with requirements and known limits.
+6. **Documentation.** A table of links to the rest.
+7. **Credits.** Immich, Natural Earth, OpenStreetMap, and the libraries, with the statement that
+   Fibotrail isn't affiliated with or endorsed by Immich.
+8. **License.** One line.
+
+The operator material that the 0.1 README held is in
+[self-hosting.md](../knowledge/self-hosting.md), in this order:
+
+1. **Install with Docker Compose.** The steps from `docker/compose.example.yml`, the image tags,
+   and the `/data` owner.
+2. **Configuration.** Every variable in `.env.example`, with its default and what it does.
+3. **API key permissions.** The four read-only permissions: `asset.read`, `asset.view`,
    `album.read`, and `asset.statistics`, and a statement that no write permission is needed. It
    names the four requests Fibotrail makes, from
    [ADR-008](../adr/ADR-008-a-generated-immich-client-limited-to-allowed-reads.md).
-5. **Backup.** Everything Fibotrail stores is in the `/data` volume. The README gives the commands
-   to copy it, and states that the Immich library itself isn't in it and doesn't need Fibotrail's
-   backup.
-6. **Privacy.** Fibotrail makes no outside request by default.
-7. **Updating and resetting.** Pulling a new image, and `fibotrail reset-password`.
+4. **Backup.** Everything Fibotrail stores is in the `/data` volume. It gives the commands to copy
+   it, and states that the Immich library itself isn't in it and doesn't need Fibotrail's backup.
+5. **Privacy.** Fibotrail makes no outside request by default.
+6. **Updating and resetting.** Pulling a new image, and `fibotrail reset-password`.
 
 - The README links to the docs map, and no section duplicates a spec.
-- Every command in the README is one that has been run.
+- Every command in the README and the self-hosting document is one that has been run.
 
 ### Release workflow
 
@@ -114,10 +128,11 @@ The tag is created only when these are met. They need the maintainer's library a
 - `./scripts/check.sh` runs the contrast, alt text, accessible name, and reduce-motion checks, and
   each fails when its rule is broken.
 - The accessibility checklist exists, with a date and a result for every line.
-- The README has the seven sections above, and a test fails when one is missing.
-- On a machine with Docker and an Immich server, following the README from the top gives a
-  working sign-in page and a first scan.
-- The README's API key section matches the allowed requests list in the code.
+- The README has its sections, and the self-hosting document has its sections, and a test fails
+  when one is missing.
+- On a machine with Docker and an Immich server, following the README's install from the top
+  gives a working sign-in page and a first scan.
+- The API key section of the self-hosting document matches the allowed requests list in the code.
 - Pushing `v0.1.0` publishes `:0.1.0` and `:latest` for amd64 and arm64, and `docker pull` works
   without signing in.
 - A commit on `main` moves `:edge` and leaves `:latest` where it was. `/healthz` on that image
