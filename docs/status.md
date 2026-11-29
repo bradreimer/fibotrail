@@ -2,32 +2,39 @@
 
 ## Current milestone
 
-Version 0.7.0 is the release after 0.6.0 (6 commits). The Games tab grows to three daily games.
-Timeline has a twist for each day of the week
-([#177](https://github.com/bradreimer/fibotrail/issues/177)). **Slide** cuts a trip photo into a
-3 by 3 sliding puzzle ([#179](https://github.com/bradreimer/fibotrail/issues/179)). **Pin** asks
-you to tap the map where you took a photo, with a distance band and an arrow after each miss
-([#183](https://github.com/bradreimer/fibotrail/issues/183)). At the end of every game, tapping an
-answer photo opens it in Immich ([#181](https://github.com/bradreimer/fibotrail/issues/181)). The
-MCP server returns each trip's main city and filters trips by it
-([#186](https://github.com/bradreimer/fibotrail/issues/186),
-[ADR-023](adr/ADR-023-the-mcp-server-may-return-a-trips-main-city.md)). Version 0.6.0 added the
-Games tab with Timeline, `fibotrail trip parks`, and the collection wording. The release workflow
-publishes `ghcr.io/bradreimer/fibotrail:0.7.0` and `:latest`. See [roadmap.md](roadmap.md) and
+Version 0.8.0 is the release after 0.7.0 (10 commits), tagged on `cfa9cf7`. The Games tab grows
+to five daily games. **Fetch** flies a schnauzer along one of your trips to catch its photos
+([#189](https://github.com/bradreimer/fibotrail/issues/189)), and **Stamps** is a daily logic
+puzzle made from your trips ([#191](https://github.com/bradreimer/fibotrail/issues/191)). The games
+play as one set: a progress ring ([#195](https://github.com/bradreimer/fibotrail/issues/195)),
+**Share today** ([#196](https://github.com/bradreimer/fibotrail/issues/196)), and a shared end
+screen with a next game link ([#197](https://github.com/bradreimer/fibotrail/issues/197)). A trip
+can take a **GPS trail** from a GPX file
+([#193](https://github.com/bradreimer/fibotrail/issues/193),
+[ADR-024](adr/ADR-024-a-gps-trail-is-a-kept-file-that-belongs-to-a-trips-decision.md)), and its
+photos line up with the trail by time
+([#201](https://github.com/bradreimer/fibotrail/issues/201),
+[ADR-025](adr/ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md)). Settings shows the
+version and git commit of the running image
+([#206](https://github.com/bradreimer/fibotrail/issues/206)). The Docker build restores the new
+`Fibotrail.Trails` project ([#204](https://github.com/bradreimer/fibotrail/issues/204)), and the
+detection speed test measures CPU time
+([#207](https://github.com/bradreimer/fibotrail/issues/207)). Version 0.7.0 added Slide, Pin, the
+Timeline twists, and the MCP main city. The release workflow publishes
+`ghcr.io/bradreimer/fibotrail:0.8.0` and `:latest`. See [roadmap.md](roadmap.md) and
 [the releases](https://github.com/bradreimer/fibotrail/releases).
 
 **What wasn't recorded before the tag:** `./scripts/check.sh` and CI pass on the tagged commit.
-The Timeline twists, Slide, Pin, the Immich links, and the MCP main city are checked in tests only,
-not yet on a phone, the maintainer's library, or a real container. Slide's drag was checked in
-Chromium with touch emulation, not on a real iPhone; Pin's map taps weren't checked in a browser at
-all. The MCP connection steps still haven't been run against a real AI client (open question 1 of
-the [spec](specs/mcp-server.md)). The ADR-007 table lines for version 0.1 and the per-line results
-of the accessibility checklist are also still unrecorded.
+Fetch, Stamps, the daily set, GPS trails, photo alignment, and the About section are checked in
+tests only, not yet on a phone, the maintainer's library, a real BL-1000ST file, or a real
+container. The MCP connection steps still haven't been run against a real AI client (open question
+1 of the [spec](specs/mcp-server.md)). The ADR-007 table lines for version 0.1 and the per-line
+results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
 - [#206](https://github.com/bradreimer/fibotrail/issues/206) **Version and commit in Settings**
-  ([spec](specs/release.md#release-workflow)). The image now carries the full git commit in
+  ([spec](specs/release.md#release-workflow)), in 0.8.0. The image now carries the full git commit in
   `FIBOTRAIL_COMMIT` and the `org.opencontainers.image.revision` label, from both workflows. A
   new **About** section in Settings reads `GET /api/version` and shows the version and the first
   7 characters of the commit, linked to GitHub. A build from source shows "Version dev" and "No
@@ -46,7 +53,7 @@ of the accessibility checklist are also still unrecorded.
 
 - [#193](https://github.com/bradreimer/fibotrail/issues/193) **GPS trails** on the trip page
   ([spec](specs/gps-trails.md), [ADR-024](adr/ADR-024-a-gps-trail-is-a-kept-file-that-belongs-to-a-trips-decision.md)),
-  after 0.7.0. **Add GPS trail** takes a GPX file, shows its dates, distance, and point count, and
+  in 0.8.0. **Add GPS trail** takes a GPX file, shows its dates, distance, and point count, and
   warns when its dates don't overlap the trip. The file is kept byte for byte in `trails/` in the
   data folder, and the row belongs to the trip's decision, so a trail survives a rescan. The map
   draws each trail under the photo route, split at gaps of 5 minutes or 1 km, with at most 5,000
@@ -68,7 +75,7 @@ of the accessibility checklist are also still unrecorded.
   today ✨". A lost game counts as played, and only games both registries list count. Web only.
   Checked in tests and in Chromium with iPhone 13 emulation, light and dark.
 - [#191](https://github.com/bradreimer/fibotrail/issues/191) A **Stamps** game
-  ([spec](specs/stamps-game.md)), after 0.7.0: a daily logic puzzle where each region is one of
+  ([spec](specs/stamps-game.md)), in 0.8.0: a daily logic puzzle where each region is one of
   your trips. Place one stamp in each row, column, and trip, with no two touching. The board is
   6 by 6 on Monday and Tuesday, 7 by 7 from Wednesday to Friday, and 8 by 8 on the weekend, or
   smaller with fewer trips. A generator repairs random regions until there's one solution, then
@@ -79,7 +86,7 @@ of the accessibility checklist are also still unrecorded.
   average times ([games spec](specs/games.md#timed-games)). Checked in tests and in Chromium with
   iPhone 13 emulation, not yet on a phone or the maintainer's library.
 - [#189](https://github.com/bradreimer/fibotrail/issues/189) A **Fetch** game
-  ([spec](specs/fetch-game.md)), an experiment after 0.7.0. A schnauzer flies one of your trips:
+  ([spec](specs/fetch-game.md)), an experiment in 0.8.0. A schnauzer flies one of your trips:
   8 gates follow the trip's photo latitudes, north up, and 8 treats are its photos, in up to 3
   runs. The physics uses integers only, so the browser and the server fly a run the same way; the
   browser sends tap ticks and the server grades them. It's drawn with Canvas 2D. Fetch lives in its
