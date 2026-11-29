@@ -85,11 +85,14 @@ public sealed class TestApp : IAsyncDisposable
     /// <param name="logging">Receives every log line, at every level.</param>
     /// <param name="externalUrl">IMMICH_EXTERNAL_URL, or null for an empty one.</param>
     /// <param name="interceptors">Database interceptors, to stop the server at a set point, as a crash would.</param>
-    public static async Task<TestApp> StartAsync(string? folder = null, FakeImmichServer? immich = null, TimeSpan? immichTimeout = null, ILoggerProvider? logging = null, string? externalUrl = "https://photos.example.com", Fibotrail.Server.Collections.CollectionCatalog? collections = null, string? mcpToken = null, IEnumerable<Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor>? interceptors = null)
+    /// <param name="trailImport">The watched folder for GPX files. Null leaves the feature off.</param>
+    public static async Task<TestApp> StartAsync(string? folder = null, FakeImmichServer? immich = null, TimeSpan? immichTimeout = null, ILoggerProvider? logging = null, string? externalUrl = "https://photos.example.com", Fibotrail.Server.Collections.CollectionCatalog? collections = null, string? mcpToken = null, IEnumerable<Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor>? interceptors = null, string? trailImport = null)
     {
         folder ??= Directory.CreateTempSubdirectory("fibotrail-test-").FullName;
         immich ??= new FakeImmichServer();
-        var settings = new ServerSettings(folder, new Uri("http://immich.invalid:2283"), FakeImmichServer.Key, externalUrl is null ? null : new Uri(externalUrl), mcpToken: mcpToken);
+
+        // The watched folder is off unless a test gives one, so a real /import on the machine never counts.
+        var settings = new ServerSettings(folder, new Uri("http://immich.invalid:2283"), FakeImmichServer.Key, externalUrl is null ? null : new Uri(externalUrl), mcpToken: mcpToken, trailImportDirectory: trailImport ?? Path.Combine(folder, "no-watched-folder"));
         var time = new FakeTime();
         var delay = new FakeDelay();
 

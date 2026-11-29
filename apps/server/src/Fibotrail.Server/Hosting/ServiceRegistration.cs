@@ -80,6 +80,8 @@ public static class ServiceRegistration
         services.AddScoped<OnTheWayPhotos>();
         services.AddScoped<TrailStore>();
         services.AddSingleton<TrailFileCache>();
+        services.AddSingleton<TrailImportScanner>();
+        services.AddHostedService<TrailImportService>();
 
         // The country outlines are read from an embedded resource the first time the map asks.
         services.AddSingleton(_ => CountryOutlines.Load());

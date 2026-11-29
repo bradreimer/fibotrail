@@ -31,6 +31,7 @@ const DEFAULTS: Record<string, Answer> = {
   'GET /api/mcp/status': { enabled: false, tools: [] },
   'GET /api/version': { version: 'dev', commit: null },
   'GET /api/immich': { connected: true, version: '3.4.1', message: null, warning: null },
+  'GET /api/trail-imports': { enabled: false, waiting: [] },
 };
 
 /**

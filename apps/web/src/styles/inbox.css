@@ -277,3 +277,61 @@
     animation: none;
   }
 }
+
+/* GPX files from the watched folder, above the tabs. See docs/specs/gps-trails.md#watched-folder. */
+.imported-trails {
+  display: grid;
+  gap: var(--fibo-space-3);
+}
+
+.imported-trails__heading,
+.imported-trails__hint {
+  margin: 0;
+}
+
+.imported-trails__hint,
+.imported-trail__detail,
+.trip-choices__dates {
+  color: var(--fibo-ink-muted);
+  font-size: var(--fibo-text-caption);
+}
+
+.imported-trails__list {
+  display: grid;
+  gap: var(--fibo-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imported-trail {
+  display: grid;
+  gap: var(--fibo-space-2);
+  padding: var(--fibo-space-4);
+  border-radius: var(--fibo-radius);
+  background: var(--fibo-mist);
+}
+
+.imported-trail__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.imported-trail__detail,
+.imported-trail__problem {
+  margin: 0;
+}
+
+.trip-choices {
+  display: grid;
+  gap: var(--fibo-space-2);
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+}
+
+.trip-choices__dates {
+  display: block;
+}

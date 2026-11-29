@@ -399,3 +399,52 @@ public sealed class Trail
 
     public DateTime AddedAt { get; set; }
 }
+
+public enum TrailImportState
+{
+    /// <summary>In the Inbox, waiting for Add to trip or Ignore.</summary>
+    Waiting,
+
+    /// <summary>Added to a trip, from the Inbox or because a trip already had a trail with these bytes.</summary>
+    Added,
+
+    /// <summary>You chose Ignore. The file is never offered again.</summary>
+    Ignored,
+}
+
+/// <summary>
+/// A GPX file Fibotrail found in the watched folder. A file is known by the SHA-256 of its bytes,
+/// so a renamed, moved, or copied file isn't offered again. The state is your decision, and the
+/// scan never changes it. See docs/specs/gps-trails.md#watched-folder.
+/// </summary>
+public sealed class TrailImport
+{
+    public int Id { get; set; }
+
+    /// <summary>The SHA-256 of the file's bytes, in lowercase hex.</summary>
+    public required string Sha256 { get; set; }
+
+    /// <summary>Where the file was last seen, relative to the watched folder, with / between folders.</summary>
+    public required string Path { get; set; }
+
+    public long SizeBytes { get; set; }
+
+    public TrailImportState State { get; set; }
+
+    /// <summary>Why the file can't be used, in plain words. Null for a file that parsed.</summary>
+    public string? Problem { get; set; }
+
+    public DateTime? StartUtc { get; set; }
+
+    public DateTime? EndUtc { get; set; }
+
+    public double? DistanceKm { get; set; }
+
+    public int? PointCount { get; set; }
+
+    /// <summary>The trail it became, once added from the Inbox.</summary>
+    public int? TrailId { get; set; }
+
+    /// <summary>When the scan first found the file, in UTC.</summary>
+    public DateTime FoundAt { get; set; }
+}
