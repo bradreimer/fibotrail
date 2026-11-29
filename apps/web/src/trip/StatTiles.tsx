@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { components } from '../api/schema';
 import { countOf } from '../trips/dates';
-import { formatKm } from './format';
+import { formatKm, formatWalkedKm } from './format';
 
 /** A kilometer value as its number and its unit, so the unit can be set smaller. */
 function km(value: number): { value: string; unit: string } {
@@ -31,7 +31,7 @@ function Icon({ children }: { children: ReactNode }) {
 
 const number = new Intl.NumberFormat('en-US');
 
-/** The five numbers of a trip, as tiles. */
+/** The numbers of a trip, as tiles. Walked shows only for a trip with a GPS trail. */
 export function StatTiles({ stats }: { stats: Stats }) {
   const tiles: { value: string; unit?: string; label: string; icon: ReactNode }[] = [
     {
@@ -88,6 +88,19 @@ export function StatTiles({ stats }: { stats: Stats }) {
       ),
     },
   ];
+  if (stats.walkedKm != null) {
+    tiles.splice(4, 0, {
+      value: formatWalkedKm(stats.walkedKm).replace(' km', ''),
+      unit: 'km',
+      label: 'Walked',
+      icon: (
+        <Icon>
+          <circle cx="13" cy="4" r="1.5" />
+          <path d="M9 21l2-6 3 3v3M11 15l1-5 3 2 3 1M12 10l-3 2-1 3" />
+        </Icon>
+      ),
+    });
+  }
   return (
     <section aria-labelledby="trip-numbers">
       <h3 className="visually-hidden" id="trip-numbers">

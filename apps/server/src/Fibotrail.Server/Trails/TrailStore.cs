@@ -60,6 +60,10 @@ public sealed record TimedPosition(double Latitude, double Longitude, DateTime L
 /// <param name="Photos">The photos that land on the trails that day, in time order.</param>
 public sealed record TrailDayDetail(DateOnly Date, int? DayNumber, IReadOnlyList<IReadOnlyList<TimedPosition>> Segments, IReadOnlyList<AlignedPhotoInfo> Photos);
 
+/// <summary>What the trip page shows from a trip's trails.</summary>
+/// <param name="Walked">Kilometers walked on each local day with trail points, in date order.</param>
+public sealed record TrailNumbers(IReadOnlyList<ParkTime> ParkTimes, IReadOnlyList<(DateOnly Date, double Km)> Walked);
+
 /// <summary>An offset you chose for a trail, in minutes, or null to use the estimate.</summary>
 public sealed record OffsetChange(int? Minutes);
 
@@ -265,21 +269,30 @@ public sealed class TrailStore(FibotrailDbContext db, ServerSettings settings, T
     }
 
     /// <summary>
-    /// The time the trip's trails spent in each park, by the park lookup of the collections.
-    /// Computed on request from the kept files, never stored, and it never changes park days
-    /// (ADR-013, ADR-025). Empty when the trip has no trail.
+    /// What the trip page shows from the trip's trails: the time spent in each park, by the park
+    /// lookup of the collections, and the kilometers walked on each local day. Computed on request
+    /// from the kept files and never stored (ADR-025). Park days still come from photos only
+    /// (ADR-013). Both are empty when the trip has no trail.
     /// </summary>
-    public async Task<IReadOnlyList<ParkTime>> ParkTimesAsync(int tripId, Fibotrail.Detection.Parks.ParkLookup lookup, CancellationToken cancellationToken)
+    public async Task<TrailNumbers> NumbersAsync(int tripId, Fibotrail.Detection.Parks.ParkLookup lookup, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lookup);
         var trip = await db.Trips.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == tripId, cancellationToken);
         if (trip is null || !await db.Trails.AnyAsync(trail => db.Decisions.Any(decision => decision.Id == trail.DecisionId && decision.Fingerprint == trip.Fingerprint), cancellationToken))
         {
-            return [];
+            return new TrailNumbers([], []);
         }
 
         var aligned = await AlignTrailsAsync(tripId, null, null, cancellationToken);
-        return aligned is null ? [] : ParkTimes.Measure(OffsetTrails(aligned.Value.Trails), (latitude, longitude) => lookup.Find(latitude, longitude)?.Id);
+        if (aligned is null)
+        {
+            return new TrailNumbers([], []);
+        }
+
+        var trails = OffsetTrails(aligned.Value.Trails).ToList();
+        return new TrailNumbers(
+            ParkTimes.Measure(trails, (latitude, longitude) => lookup.Find(latitude, longitude)?.Id),
+            WalkedDistance.ByDay(trails));
     }
 
     private static int? DayNumber(Trip trip, DateOnly date) =>

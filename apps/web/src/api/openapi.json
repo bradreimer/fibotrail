@@ -4570,6 +4570,13 @@
             "items": {
               "$ref": "#/components/schemas/TripPhotoInfo"
             }
+          },
+          "walkedKm": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -4795,6 +4802,13 @@
           "unplaced": {
             "type": "integer",
             "format": "int32"
+          },
+          "walkedKm": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },

@@ -54,9 +54,16 @@ public static class TripRoutes
             }
 
             // Each park the trip visited gains the time its GPS trails spent inside it, if any.
-            var times = (await trails.ParkTimesAsync(id, catalog.Lookup, cancellationToken)).ToDictionary(time => time.ParkId, StringComparer.Ordinal);
+            var numbers = await trails.NumbersAsync(id, catalog.Lookup, cancellationToken);
+            var times = numbers.ParkTimes.ToDictionary(time => time.ParkId, StringComparer.Ordinal);
+
+            // Each day gains the distance its GPS trails walked, and the stats the trip's total.
+            var walked = numbers.Walked;
+            var walkedOn = walked.ToDictionary(day => day.Date, day => Math.Round(day.Km, 1));
             return TypedResults.Ok(trip with
             {
+                Stats = trip.Stats with { WalkedKm = walked.Count == 0 ? null : Math.Round(walked.Sum(day => day.Km), 1) },
+                Days = [.. trip.Days.Select(day => walkedOn.TryGetValue(day.Date, out var km) ? day with { WalkedKm = km } : day)],
                 Parks = [.. trip.Parks.Select(park => times.TryGetValue(park.Id, out var time)
                     ? park with { TrailMinutes = (int)Math.Round(time.Time.TotalMinutes), TrailDays = time.Days.Count }
                     : park)],

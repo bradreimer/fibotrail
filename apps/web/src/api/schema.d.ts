@@ -1526,6 +1526,8 @@ export interface components {
             date: string;
             place: null | string;
             photos: components["schemas"]["TripPhotoInfo"][];
+            /** Format: double */
+            walkedKm?: null | number;
         };
         TripDetail: {
             /** Format: int32 */
@@ -1586,6 +1588,8 @@ export interface components {
             farthestFromHomeKm: number;
             /** Format: int32 */
             unplaced: number;
+            /** Format: double */
+            walkedKm?: null | number;
         };
         /** @enum {unknown} */
         TripStatus: "suggested" | "added" | "ignored" | "later";

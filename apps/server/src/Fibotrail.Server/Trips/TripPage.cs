@@ -29,7 +29,8 @@ public sealed record TripPhotoInfo(
 /// <summary>The photos of one local day.</summary>
 /// <param name="Number">1 for the trip's first day.</param>
 /// <param name="Place">The city named by the most photos that day.</param>
-public sealed record TripDay(int Number, DateOnly Date, string? Place, IReadOnlyList<TripPhotoInfo> Photos);
+/// <param name="WalkedKm">Kilometers walked that day by the trip's GPS trails, or null when the trails have no point that day.</param>
+public sealed record TripDay(int Number, DateOnly Date, string? Place, IReadOnlyList<TripPhotoInfo> Photos, double? WalkedKm = null);
 
 /// <summary>A stop on the route.</summary>
 /// <param name="Index">The position of the stop in the route, from 0.</param>
@@ -37,7 +38,8 @@ public sealed record TripStopInfo(int Index, double Latitude, double Longitude, 
 
 /// <summary>The numbers of the stat tiles.</summary>
 /// <param name="Unplaced">Photos with no position. They belong to the trip and to no stop.</param>
-public sealed record TripStats(int Days, int Photos, int Stops, double DistanceKm, double FarthestFromHomeKm, int Unplaced);
+/// <param name="WalkedKm">Kilometers walked on every day of the trip's GPS trails, or null for a trip with no trail.</param>
+public sealed record TripStats(int Days, int Photos, int Stops, double DistanceKm, double FarthestFromHomeKm, int Unplaced, double? WalkedKm = null);
 
 /// <summary>A park the trip visited.</summary>
 /// <param name="Group">The resort, such as "Walt Disney World Resort".</param>
