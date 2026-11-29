@@ -577,3 +577,30 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Where you lingered: the five longest stops, under the trip map. See docs/specs/gps-trails.md. */
+.longest-stops {
+  display: grid;
+  gap: var(--fibo-space-2);
+}
+
+.longest-stops__heading {
+  margin: 0;
+}
+
+.longest-stops__list {
+  display: grid;
+  gap: var(--fibo-space-1);
+  margin: 0;
+  padding-left: var(--fibo-space-5);
+}
+
+.longest-stops__list .button--link {
+  min-height: var(--fibo-tap);
+}
+
+.longest-stops__time {
+  font-size: var(--fibo-text-caption);
+  color: var(--fibo-ink-muted);
+  font-variant-numeric: tabular-nums;
+}

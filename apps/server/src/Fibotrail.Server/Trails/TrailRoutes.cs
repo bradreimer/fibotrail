@@ -70,6 +70,11 @@ public static class TrailRoutes
             await trails.DayAsync(id, date, cancellationToken) is { } day ? TypedResults.Ok(day) : TypedResults.NotFound())
             .WithName("GetTrailDay");
 
+        // Where you lingered: the heat map cells and the longest stops. Only your own browser gets them (ADR-024).
+        api.MapGet("/trips/{id:int}/trails/heat", async Task<Results<Ok<TrailHeat>, NotFound>> (int id, TrailStore trails, CancellationToken cancellationToken) =>
+            await trails.HeatAsync(id, cancellationToken) is { } heat ? TypedResults.Ok(heat) : TypedResults.NotFound())
+            .WithName("GetTrailHeat");
+
         // Adjust time: the offset you chose is a decision, and an estimate never replaces it.
         api.MapPut("/trips/{id:int}/trails/{trailId:int}/offset", async Task<Results<NoContent, NotFound, BadRequest<ProblemDetail>>> (
             int id, int trailId, OffsetChange change, TrailStore trails, CancellationToken cancellationToken) =>

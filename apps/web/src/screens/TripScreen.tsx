@@ -54,6 +54,11 @@ export function TripScreen() {
   );
   const day = shownDay ? dayDetail.data : null;
   const [playhead, setPlayhead] = useState<Position | null>(null);
+  // Where you lingered: off on first load. The cells go only to this browser (ADR-024).
+  const heat = useApi('/api/trips/{id}/trails/heat', `/api/trips/${id}/trails/heat`, trailVersion);
+  const [lingering, setLingering] = useState(false);
+  const [focus, setFocus] = useState<Position | null>(null);
+  const heatCells = heat.data?.cells ?? [];
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -240,6 +245,8 @@ export function TripScreen() {
                 route={dayLines ? NO_ROUTE : route}
                 trails={dayLines ?? trailLines}
                 playhead={day ? playhead : null}
+                heat={lingering ? heatCells : null}
+                focus={focus}
                 photoDots={photoDots}
                 onPhotoDotSelect={(photoId) =>
                   setViewing(photos.findIndex((item) => item.id === photoId))
@@ -256,6 +263,42 @@ export function TripScreen() {
               </button>
             </div>
           ) : null}
+          {heatCells.length > 0 && (
+            <label className="setting-row">
+              <span>Where you lingered</span>
+              <input
+                type="checkbox"
+                role="switch"
+                className="switch"
+                checked={lingering}
+                onChange={(event) => setLingering(event.target.checked)}
+              />
+            </label>
+          )}
+          {(heat.data?.longestStops.length ?? 0) > 0 && (
+            <section className="longest-stops" aria-labelledby="longest-stops">
+              <h4 className="longest-stops__heading" id="longest-stops">
+                Longest stops
+              </h4>
+              <ol className="longest-stops__list">
+                {heat.data!.longestStops.map((spot) => (
+                  <li key={`${spot.latitude},${spot.longitude}`}>
+                    <button
+                      type="button"
+                      className="button--link"
+                      aria-label={`Show on the map: ${spot.place ?? 'Unnamed place'}, ${formatParkTime(spot.minutes)}`}
+                      onClick={() =>
+                        setFocus({ latitude: spot.latitude, longitude: spot.longitude })
+                      }
+                    >
+                      {spot.place ?? 'Unnamed place'}
+                    </button>{' '}
+                    <span className="longest-stops__time">{formatParkTime(spot.minutes)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           {day && (
             <DayPlayer
               key={day.date}
