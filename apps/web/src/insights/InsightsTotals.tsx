@@ -1,5 +1,6 @@
 import type { components } from '../api/schema';
 import { formatKm } from '../trip/format';
+import { StatValue } from '../trip/StatValue';
 
 type Summary = components['schemas']['InsightsSummary'];
 
@@ -38,10 +39,7 @@ export function InsightsTotals({ summary }: { summary: Summary }) {
       <ul className="stats">
         {tiles.map((tile) => (
           <li key={tile.label} className="stat">
-            <span className="stat__value">
-              {tile.value}
-              {tile.unit && <span className="stat__unit"> {tile.unit}</span>}
-            </span>
+            <StatValue value={tile.value} unit={tile.unit} />
             <span className="stat__label">{tile.label}</span>
             {tile.detail && <span className="stat__detail">{tile.detail}</span>}
           </li>

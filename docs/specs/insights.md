@@ -95,7 +95,10 @@ From top to bottom:
    [ADR-015](../adr/ADR-015-cities-are-merged-places-and-theme-parks-keep-their-own-identity.md),
    without theme parks; continents, such as "4 / 7"; days away; and distance in kilometers. They
    use the stat tile pattern of the design document, the same as the [trip page](trip-page.md).
-   With no added trip, every tile reads 0.
+   With no added trip, every tile reads 0. A value always stays inside its tile: one too wide for
+   the tile at the `h2` size, such as "28,838" on a 390 px phone, shrinks until it fits, and a
+   shorter one keeps the `h2` size ([#229](https://github.com/bradreimer/fibotrail/issues/229)).
+   The Map totals and the trip page numbers use the same tile.
 3. **Collections.** A "Collections" heading, then one closed card for each collection, led by its
    trips, as [collections.md](collections.md#insights-screens) describes. With no collection file,
    a line says "No collections yet. A collection is a data file in the collections folder."
