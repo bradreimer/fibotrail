@@ -33,6 +33,13 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#229](https://github.com/bradreimer/fibotrail/issues/229) **Long numbers fit their stat tile**
+  ([spec](specs/insights.md#requirements)). Each stat tile is a size container, and one
+  `StatValue` component on Insights, Map, and the trip page gives the CSS an estimate of the
+  value's width from the measured widths of the Fraunces glyphs. The font size is the smaller of
+  `h2` and what fits. At 390 px in Chromium, "28,838" draws at 23.5 px and "1,234,567" at 16.3 px,
+  both inside the tile, and "8" stays at 34 px. Checked in Chromium only, not yet on a phone.
+
 - [#218](https://github.com/bradreimer/fibotrail/issues/218) **Where you lingered**
   ([spec](specs/gps-trails.md#where-you-lingered)). Each trail step gives its time to a cell of
   about 50 m, and the 2,000 hottest cells feed a MapLibre heatmap layer behind a **Where you
