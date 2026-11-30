@@ -29,7 +29,8 @@ mock-ups. Because the README is public, the captures follow three rules:
 - Show only coarse places: trip names, city names, and countries. A trip's route map shows where
   photos were taken, so choose a trip the maintainer is happy to make public.
 - Don't show a screen with a known layout bug. On 2026-11-29 the Insights totals at 390 px wide
-  let the distance tile's number run past its edge, so Insights was left out.
+  let the distance tile's number run past its edge, so Insights was left out. [#229](https://github.com/bradreimer/fibotrail/issues/229)
+  fixed it on 2026-11-30, so a later capture can include Insights.
 
 ## How to capture them
 

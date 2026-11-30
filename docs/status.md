@@ -33,6 +33,13 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#229](https://github.com/bradreimer/fibotrail/issues/229) **Long numbers fit their stat tile**
+  ([spec](specs/insights.md#requirements)). Each stat tile is a size container, and one
+  `StatValue` component on Insights, Map, and the trip page gives the CSS an estimate of the
+  value's width from the measured widths of the Fraunces glyphs. The font size is the smaller of
+  `h2` and what fits. At 390 px in Chromium, "28,838" draws at 23.5 px and "1,234,567" at 16.3 px,
+  both inside the tile, and "8" stays at 34 px. Checked in Chromium only, not yet on a phone.
+
 - [#227](https://github.com/bradreimer/fibotrail/issues/227) **A README for users**
   ([spec](specs/project-organization.md#the-readme)). The README shows three phone screenshots of
   the maintainer's library, three features, one `docker run` install, how to stop and remove it,

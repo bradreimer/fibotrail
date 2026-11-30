@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { components } from '../api/schema';
 import { countOf } from '../trips/dates';
 import { formatKm, formatWalkedKm } from './format';
+import { StatValue } from './StatValue';
 
 /** A kilometer value as its number and its unit, so the unit can be set smaller. */
 function km(value: number): { value: string; unit: string } {
@@ -110,10 +111,7 @@ export function StatTiles({ stats }: { stats: Stats }) {
         {tiles.map((tile) => (
           <li key={tile.label} className="stat">
             {tile.icon}
-            <span className="stat__value">
-              {tile.value}
-              {tile.unit && <span className="stat__unit"> {tile.unit}</span>}
-            </span>
+            <StatValue value={tile.value} unit={tile.unit} />
             <span className="stat__label">{tile.label}</span>
           </li>
         ))}

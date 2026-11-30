@@ -136,7 +136,10 @@
   list-style: none;
 }
 
+/* Each tile is a size container, so its value can shrink to the tile's width (#229). */
 .stat {
+  container-type: inline-size;
+  min-width: 0;
   display: grid;
   gap: var(--fibo-space-1);
   padding: var(--fibo-space-4);
@@ -155,9 +158,11 @@
   color: var(--fibo-teal);
 }
 
+/* --stat-value-ems is the value's width in em, from StatValue. A value that fits keeps the h2
+   size. A longer one gets the size that makes it as wide as the tile. */
 .stat__value {
   font-family: var(--fibo-font-display);
-  font-size: var(--fibo-text-h2);
+  font-size: min(var(--fibo-text-h2), calc(100cqi / var(--stat-value-ems, 1)));
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
