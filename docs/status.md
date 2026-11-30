@@ -40,6 +40,16 @@ results of the accessibility checklist are also still unrecorded.
   `h2` and what fits. At 390 px in Chromium, "28,838" draws at 23.5 px and "1,234,567" at 16.3 px,
   both inside the tile, and "8" stays at 34 px. Checked in Chromium only, not yet on a phone.
 
+- [#227](https://github.com/bradreimer/fibotrail/issues/227) **A README for users**
+  ([spec](specs/project-organization.md#the-readme)). The README shows three phone screenshots of
+  the maintainer's library, three features, one `docker run` install, how to stop and remove it,
+  a Get started table, a Documentation table, credits, and the license. The operator material
+  moved, intact, to [self-hosting.md](knowledge/self-hosting.md), and
+  [readme-screenshots.md](knowledge/readme-screenshots.md) records how the screenshots were made.
+  The install, stop, start, and remove commands were run against Immich 3.4.2. Running them found
+  that the image has no default `IMMICH_URL` or `TZ`, so the install command sets `IMMICH_URL`, and
+  the configuration table now says that only `.env.example` supplies those values.
+
 - [#218](https://github.com/bradreimer/fibotrail/issues/218) **Where you lingered**
   ([spec](specs/gps-trails.md#where-you-lingered)). Each trail step gives its time to a cell of
   about 50 m, and the 2,000 hottest cells feed a MapLibre heatmap layer behind a **Where you

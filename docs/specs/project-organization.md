@@ -55,10 +55,18 @@ that the repository stays organized without me policing it.
 
 ### The README
 
-- `README.md` has the level-2 sections Install, Configuration, API key permissions, Backup,
-  Privacy, and Updating and resetting, in that order.
-- It documents, in code format, every variable in `.env.example` (including commented ones) and
-  every Immich permission named there.
+The README is for people who use Fibotrail, not for developers
+([#227](https://github.com/bradreimer/fibotrail/issues/227)). It shows the product first, lets the
+reader install it without leaving the page, links out to everything else, and ends with the
+license.
+
+- `README.md` has the level-2 sections Install, Get started, Documentation, Credits, and License,
+  in that order, and License is the last section.
+- At least one screenshot comes before Install, and every image has alt text.
+- The operator material lives in `docs/knowledge/self-hosting.md`. That document has the level-2
+  sections Configuration, API key permissions, Backup, Privacy, and Updating and resetting, in
+  that order. It documents, in code format, every variable in `.env.example` (including commented
+  ones) and every Immich permission named there.
 
 ### The release workflow
 

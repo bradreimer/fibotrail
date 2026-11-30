@@ -292,8 +292,9 @@ to the server. Settings has an **Open MCP** button that goes to it.
 - A request with a foreign `Origin` gets 403, a `GET` gets 405, and the sixty-first request in a
   minute gets 429 with `Retry-After`. A wrong token doesn't use up the limit.
 - The README says that nothing leaves your network unless you set `MCP_TOKEN` and connect a
-  client, and that a result holds only the allowed kinds. No line of it still says that Fibotrail
-  never sends location data anywhere.
+  client, and that a result holds only the allowed kinds. The Privacy section of
+  [self-hosting.md](../knowledge/self-hosting.md#privacy) gives the full list. No line of either
+  still says that Fibotrail never sends location data anywhere.
 
 ## Open questions
 
