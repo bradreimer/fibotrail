@@ -144,6 +144,12 @@ results of the accessibility checklist are also still unrecorded.
   screen ([spec](specs/daily-set.md#the-progress-ring)): "3 of 5 done today", then "All done for
   today ✨". A lost game counts as played, and only games both registries list count. Web only.
   Checked in tests and in Chromium with iPhone 13 emulation, light and dark.
+- [#231](https://github.com/bradreimer/fibotrail/issues/231) **Stamps** cells are easier to see
+  ([spec](specs/stamps-game.md#playing)). A tap now rings the selected cell, not only keyboard
+  focus. The selected and hint rings are two-tone, wider than the region borders, and reach 3:1 on
+  all 8 region colors in both modes. The hint cell shows its answer faintly, and the hint line
+  names the cell, such as "Stamp in row 3, column 5: …". Web only. Checked in tests and in
+  Chromium, light and dark, not yet on a phone.
 - [#191](https://github.com/bradreimer/fibotrail/issues/191) A **Stamps** game
   ([spec](specs/stamps-game.md)), in 0.8.0: a daily logic puzzle where each region is one of
   your trips. Place one stamp in each row, column, and trip, with no two touching. The board is

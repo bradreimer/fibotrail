@@ -66,11 +66,11 @@ of my trips, so that I have a quick brain teaser that ends with one photo from e
   trips it needs and links to the inbox.
 - **Size by weekday.** The puzzle date's weekday sets the board size N and the label on the card:
 
-  | Day | Size | Label |
-  | --- | --- | --- |
-  | Monday, Tuesday | 6 × 6 | Easy |
+  | Day                         | Size  | Label  |
+  | --------------------------- | ----- | ------ |
+  | Monday, Tuesday             | 6 × 6 | Easy   |
   | Wednesday, Thursday, Friday | 7 × 7 | Medium |
-  | Saturday, Sunday | 8 × 8 | Hard |
+  | Saturday, Sunday            | 8 × 8 | Hard   |
 
 - **Fallback.** With fewer trips than N, the size is the number of trips, down to 5, and the label
   is the label of that size. The rule line says why, such as "7 × 7 today, because you have 7
@@ -133,10 +133,25 @@ of my trips, so that I have a quick brain teaser that ends with one photo from e
 - **Peek.** Press and hold a cell for 500 ms without moving to see its photo full size. Releasing
   closes it. The peek shows no trip name, date, or place.
 - **Hints.** A hint button asks the server for the next step of the logic solver, from the current
-  board. The board marks that one cell: a stamp it must have, or a ✕ it can't have, with the
-  rule's one-line reason, such as "Stamp here: Only one open cell is left in this row." A hint on a
-  board with a wrong stamp, or a ✕ on a solution cell, points to that mistake instead, starting
-  with "Look again:". The hint count shows next to the timer. A hint starts the timer.
+  board. The board marks that one cell: a stamp it must have, or a ✕ it can't have. The cell gets
+  the hint ring, and its answer is drawn in it at 40% opacity. That faint stamp or ✕ isn't a mark:
+  it doesn't count for conflicts, Undo, or the saved game. The line under the board names the cell
+  by row and column, from 1, then gives the rule's one-line reason, such as "Stamp in row 3,
+  column 5: Only one open cell is left in this row." or "✕ in row 2, column 4: …". A hint on a
+  board with a wrong stamp, or a ✕ on a solution cell, points to that mistake instead, such as
+  "Look again at row 1, column 6: …", with no faint mark. The line uses normal ink, and VoiceOver
+  hears the same words. The hint count shows next to the timer. A hint starts the timer.
+  ([#231](https://github.com/bradreimer/fibotrail/issues/231))
+- **Selected cell.** The last cell you tapped, or moved to with an arrow key, shows the selected
+  ring, so you can see where you are on a phone as well as with a keyboard. No cell shows it before
+  your first tap. Keyboard focus shows the same ring.
+- **Rings.** The selected ring and the hint ring are two-tone: a colored ring at the edge and a
+  2 px ring of the opposite lightness inside it. The selected ring's colored part is 2 px, and the
+  hint's is 3 px, so they differ by width as well as color. In light mode the colored ring is
+  dark (teal for selected, amber for the hint) and the inner ring is white. In dark mode they're
+  light and near-black. So the ring is wider than the 3 px region borders and shows on every
+  region color. The colored ring reaches 3:1 against each of the 8 region colors, in both modes.
+  When both rings are on one cell, the hint ring shows.
 - **Timer.** It starts on the first tap or drag, not when the screen opens. It pauses while the page
   is hidden (`visibilitychange`), and shows minutes and seconds.
 - **Feel.** A placed stamp scales from 120% to 100% and tilts 3° over 180 ms, and the stamp shows
@@ -215,6 +230,8 @@ of my trips, so that I have a quick brain teaser that ends with one photo from e
 - Leaving and opening Stamps again the same day restores the board, the time, and the hints.
 - The Stamps card shows the best time, and the stats show the best and average time by size.
 - A hint returns a step that follows from the board, and the hint count goes up.
+- The hint line names the hint cell's row and column, and the cell shows its answer faintly.
+- A tapped cell shows the selected ring, and both rings reach 3:1 on every region color.
 - While you play, no trip name, date, or place shows, and the puzzle route sends none.
 - A result with stamps that break a rule is refused with 400, and nothing is stored.
 - A second result for the same day keeps the first.
