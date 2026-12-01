@@ -33,7 +33,9 @@ interface Gesture {
 /**
  * The Stamps board: N by N cells, each a button. A tap moves a cell through empty, ✕, and stamp.
  * A drag marks ✕ on the empty cells it passes, or clears ✕ when it starts on one. A press held
- * still shows the cell's photo. The arrow keys move focus. See docs/specs/stamps-game.md#playing.
+ * still shows the cell's photo. The arrow keys move focus. The last cell tapped or moved to shows a
+ * ring, and the hint cell shows a ring and its answer, drawn faintly. See
+ * docs/specs/stamps-game.md#playing.
  */
 export function StampsBoard({
   size,
@@ -43,6 +45,7 @@ export function StampsBoard({
   autoCrossed,
   conflicts,
   hint,
+  hintMark = null,
   onTap,
   onDrag,
   onDragStart,
@@ -54,6 +57,8 @@ export function StampsBoard({
   autoCrossed: ReadonlySet<number>;
   conflicts: ReadonlySet<number>;
   hint: number | null;
+  /** What the hint says the cell should get, drawn faintly in it. Null draws nothing. */
+  hintMark?: 'stamp' | 'cross' | null;
   onTap: (cell: number) => void;
   /** A drag reached a cell: mark it ✕, or clear its ✕. */
   onDrag: (cell: number, mode: 'mark' | 'clear') => void;
@@ -66,6 +71,13 @@ export function StampsBoard({
   const peekTimer = useRef<number | undefined>(undefined);
   const lastPointerTap = useRef(0);
   const [focus, setFocus] = useState(0);
+  // Null until the first tap or arrow key, so no ring shows before you play.
+  const [selected, setSelected] = useState<number | null>(null);
+
+  function select(cell: number) {
+    setFocus(cell);
+    setSelected(cell);
+  }
   const [peek, setPeek] = useState<string | null>(null);
 
   useEffect(() => () => window.clearTimeout(peekTimer.current), []);
@@ -124,7 +136,7 @@ export function StampsBoard({
       return;
     }
     if (!now.mode) {
-      setFocus(now.cell);
+      select(now.cell);
       onTap(now.cell);
     }
   }
@@ -139,7 +151,7 @@ export function StampsBoard({
     // A pointer tap was handled on release. Keyboard and VoiceOver activation arrive as a click.
     if (lastPointerTap.current > 0 && event.timeStamp - lastPointerTap.current < SAME_TAP_MS)
       return;
-    setFocus(cell);
+    select(cell);
     onTap(cell);
   }
 
@@ -158,7 +170,7 @@ export function StampsBoard({
     const next =
       Math.min(size - 1, Math.max(0, row + move[0])) * size +
       Math.min(size - 1, Math.max(0, column + move[1]));
-    setFocus(next);
+    select(next);
     buttons.current[next]?.focus();
   }
 
@@ -179,7 +191,8 @@ export function StampsBoard({
         {cells.map((cell, index) => {
           const region = regions[index] ?? 0;
           const edges = regionEdges(size, regions, index);
-          const auto = cell === 'empty' && autoCrossed.has(index);
+          const ghost = hint === index && cell === 'empty' ? hintMark : null;
+          const auto = cell === 'empty' && autoCrossed.has(index) && !ghost;
           const conflict = cell === 'stamp' && conflicts.has(index);
           const name = [
             `Row ${Math.floor(index / size) + 1}, column ${(index % size) + 1}, region ${letterOf(region)}`,
@@ -193,6 +206,7 @@ export function StampsBoard({
             'stamps-cell',
             cell === 'stamp' && 'stamps-cell--stamp',
             conflict && 'stamps-cell--conflict',
+            selected === index && 'stamps-cell--selected',
             hint === index && 'stamps-cell--hint',
           ]
             .filter(Boolean)
@@ -239,6 +253,16 @@ export function StampsBoard({
               )}
               {cell === 'stamp' && (
                 <span className="stamps-cell__stamp" aria-hidden="true">
+                  {letterOf(region)}
+                </span>
+              )}
+              {ghost === 'cross' && (
+                <span className="stamps-cell__cross stamps-cell__ghost" aria-hidden="true">
+                  ✕
+                </span>
+              )}
+              {ghost === 'stamp' && (
+                <span className="stamps-cell__stamp stamps-cell__ghost" aria-hidden="true">
                   {letterOf(region)}
                 </span>
               )}

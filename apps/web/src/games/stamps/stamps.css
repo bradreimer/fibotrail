@@ -5,6 +5,11 @@
  * The 8 region colors are tokens with a light and a dark value. Photos sit over them at 25%,
  * blended by brightness only, so a region keeps one color and the photo shows as texture. Region borders are 3 px and borders inside a region 1 px, so a
  * region can be told apart by its outline, not only its color.
+ *
+ * The selected cell and the hint cell get a two-tone ring: a colored ring at the edge (2 px, or
+ * 3 px for the hint) and a 2 px ring of the opposite lightness inside it. In light mode the colored
+ * ring is dark and the inner ring white; in dark mode the other way round. So one of the two always
+ * stands out, whatever the region color, and the ring is wider than the 3 px region borders.
  */
 .stamps {
   --stamps-region-0: #f2c4b4;
@@ -20,6 +25,9 @@
   --stamps-thin: 1px;
   --stamps-conflict: var(--fibo-coral);
   --stamps-ink: #1d2b2f;
+  --stamps-ring-inner: #ffffff;
+  --stamps-ring-select: #0b5d63;
+  --stamps-ring-hint: #7a4500;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -38,6 +46,9 @@
     --stamps-region-6: #5b6a2c;
     --stamps-region-7: #2d6c66;
     --stamps-ink: #f7f3ea;
+    --stamps-ring-inner: #111111;
+    --stamps-ring-select: #8fe3dc;
+    --stamps-ring-hint: #ffd27a;
   }
 }
 
@@ -58,10 +69,13 @@
   font-weight: 600;
 }
 
-.stamps__hints,
-.stamps__hint-line {
+.stamps__hints {
   margin: 0;
   color: var(--fibo-ink-muted);
+}
+
+.stamps__hint-line {
+  margin: 0;
 }
 
 .stamps-board-wrap {
@@ -98,9 +112,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.stamps-cell--selected,
 .stamps-cell:focus-visible {
-  outline: 3px solid var(--fibo-teal);
-  outline-offset: -3px;
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--stamps-ring-select),
+    inset 0 0 0 4px var(--stamps-ring-inner);
   z-index: 1;
 }
 
@@ -166,8 +183,22 @@
   }
 }
 
-.stamps-cell--hint {
-  box-shadow: inset 0 0 0 3px var(--fibo-gold);
+/*
+ * The hint ring is 1 px thicker than the selected ring, so the two differ by width as well as hue.
+ * It comes after the selected ring, so it wins when both are on one cell.
+ */
+.stamps-cell--hint,
+.stamps-cell--hint:focus-visible {
+  box-shadow:
+    inset 0 0 0 3px var(--stamps-ring-hint),
+    inset 0 0 0 5px var(--stamps-ring-inner);
+  z-index: 2;
+}
+
+/* The hint's answer, drawn faintly: the stamp or ✕ the cell should get. It isn't a mark. */
+.stamps-cell__ghost {
+  opacity: 0.4;
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

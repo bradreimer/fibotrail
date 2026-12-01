@@ -199,7 +199,7 @@ function StampsPlay({
       if (!clock.running) clock.start();
       setHints((count) => count + 1);
       setHint(next);
-      setAnnouncement(next.reason);
+      setAnnouncement(hintLineOf(next, size));
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'Something went wrong. Try again.');
     }
@@ -210,10 +210,7 @@ function StampsPlay({
     saveAutoCross(on);
   }
 
-  const hintLine =
-    hint && hint.cell !== null
-      ? `${hint.wrong ? 'Look again: ' : hint.stamp ? 'Stamp here: ' : '✕ here: '}${hint.reason}`
-      : hint?.reason;
+  const hintLine = hint ? hintLineOf(hint, size) : undefined;
 
   return (
     <section className="stamps">
@@ -237,6 +234,7 @@ function StampsPlay({
         autoCrossed={ruledOut}
         conflicts={broken}
         hint={hint?.cell ?? null}
+        hintMark={hint && !hint.wrong ? (hint.stamp ? 'stamp' : 'cross') : null}
         onTap={tap}
         onDrag={drag}
         onDragStart={() => setHistory((past) => [...past, cells])}
@@ -290,6 +288,17 @@ function StampsPlay({
 }
 
 /** The month and year of a trip's start, such as "Apr 2025". */
+/**
+ * The hint's line under the board. It names the cell by row and column, from 1, such as "Stamp in
+ * row 3, column 5: Only one open cell is left in this row." A hint with no cell is its reason alone.
+ */
+export function hintLineOf(hint: Hint, size: number): string {
+  if (hint.cell === null) return hint.reason;
+  const where = `row ${Math.floor(hint.cell / size) + 1}, column ${(hint.cell % size) + 1}`;
+  if (hint.wrong) return `Look again at ${where}: ${hint.reason}`;
+  return `${hint.stamp ? 'Stamp' : '✕'} in ${where}: ${hint.reason}`;
+}
+
 function monthOf(date: string): string {
   const [year, month] = date.split('-').map(Number);
   return new Date(year ?? 2000, (month ?? 1) - 1, 1).toLocaleDateString('en-US', {

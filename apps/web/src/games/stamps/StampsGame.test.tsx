@@ -9,6 +9,7 @@ import { fakeServer } from '../../test/server';
 import { installMatchMedia } from '../../test/window';
 import { localDate } from '../today';
 import { saveGame } from './board';
+import { hintLineOf } from './StampsGame';
 
 const stats = {
   played: 1,
@@ -206,16 +207,37 @@ describe('the Stamps game', () => {
     tap(2, 2);
     fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
 
+    // The line under the board, and the same words for VoiceOver.
     expect(
-      await screen.findByText('Stamp here: Only one open cell is left in this row.'),
-    ).toBeInTheDocument();
+      await screen.findAllByText(
+        'Stamp in row 1, column 1: Only one open cell is left in this row.',
+      ),
+    ).toHaveLength(2);
     expect(cell(1, 1)).toHaveAccessibleName('Row 1, column 1, region A, empty, hint');
+    expect(cell(1, 1)).toHaveClass('stamps-cell--hint');
+    // The answer is drawn faintly, but the cell stays empty and nothing else changes.
+    expect(cell(1, 1).querySelector('.stamps-cell__stamp.stamps-cell__ghost')).not.toBeNull();
+    expect(cell(1, 1)).not.toHaveClass('stamps-cell--stamp');
     expect(screen.getByText('1 hint')).toBeInTheDocument();
     expect(server.sent('POST', '/api/games/stamps/hint')[0]?.body).toEqual({
       date: localDate(),
       stamps: [],
       crosses: [6],
     });
+  });
+
+  it('rings the cell you tap, and only after a tap', async () => {
+    fakeServer({ 'GET /api/games/stamps/puzzle': puzzle() });
+    renderGame();
+    await screen.findByRole('heading', { name: 'Stamps #9' });
+    layOutBoard();
+
+    expect(document.querySelector('.stamps-cell--selected')).toBeNull();
+    tap(2, 3);
+    expect(cell(2, 3)).toHaveClass('stamps-cell--selected');
+    tap(1, 1);
+    expect(cell(1, 1)).toHaveClass('stamps-cell--selected');
+    expect(cell(2, 3)).not.toHaveClass('stamps-cell--selected');
   });
 
   it('sends the stamps, time, and hints when solved, then shows the passport page', async () => {
@@ -300,5 +322,31 @@ describe('the Stamps game', () => {
 
     expect(await screen.findByText(/Add 2 more trips/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open the inbox' })).toHaveAttribute('href', '/inbox');
+  });
+});
+
+describe('hintLineOf', () => {
+  const reason = 'Only one open cell is left in this row.';
+
+  it('names the row and column of a stamp hint', () => {
+    expect(hintLineOf({ cell: 16, stamp: true, wrong: false, reason }, 7)).toBe(
+      `Stamp in row 3, column 3: ${reason}`,
+    );
+  });
+
+  it('names the row and column of a ✕ hint', () => {
+    expect(hintLineOf({ cell: 10, stamp: false, wrong: false, reason }, 7)).toBe(
+      `✕ in row 2, column 4: ${reason}`,
+    );
+  });
+
+  it('names the cell to look at again', () => {
+    expect(hintLineOf({ cell: 6, stamp: false, wrong: true, reason }, 7)).toBe(
+      `Look again at row 1, column 7: ${reason}`,
+    );
+  });
+
+  it('keeps the reason alone when the hint has no cell', () => {
+    expect(hintLineOf({ cell: null, stamp: false, wrong: false, reason }, 7)).toBe(reason);
   });
 });
