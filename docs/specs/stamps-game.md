@@ -142,6 +142,13 @@ of my trips, so that I have a quick brain teaser that ends with one photo from e
   "Look again at row 1, column 6: …", with no faint mark. The line uses normal ink, and VoiceOver
   hears the same words. The hint count shows next to the timer. A hint starts the timer.
   ([#231](https://github.com/bradreimer/fibotrail/issues/231))
+- **Dim.** When a hint with a cell arrives, every other cell dims under a dark layer at 60%
+  opacity, so your eye goes straight to the hint cell. The layer sits inside each cell's borders,
+  so region borders stay readable. It holds for 600 ms, then fades back over 900 ms. A tap, a drag,
+  an arrow key, Undo, or a new hint ends it at once, and the tap still acts on its cell. With
+  reduce motion on, it shows for 1.5 s with no fade. A hint with no cell doesn't dim anything. The
+  dim is visual only: the cells' names don't change. The dim is brief because the hint's reason
+  refers to the other cells. ([#233](https://github.com/bradreimer/fibotrail/issues/233))
 - **Selected cell.** The last cell you tapped, or moved to with an arrow key, shows the selected
   ring, so you can see where you are on a phone as well as with a keyboard. No cell shows it before
   your first tap. Keyboard focus shows the same ring.
@@ -232,6 +239,7 @@ of my trips, so that I have a quick brain teaser that ends with one photo from e
 - A hint returns a step that follows from the board, and the hint count goes up.
 - The hint line names the hint cell's row and column, and the cell shows its answer faintly.
 - A tapped cell shows the selected ring, and both rings reach 3:1 on every region color.
+- A hint dims every other cell for 1.5 s, and a tap during the dim ends it at once.
 - While you play, no trip name, date, or place shows, and the puzzle route sends none.
 - A result with stamps that break a rule is refused with 400, and nothing is stored.
 - A second result for the same day keeps the first.

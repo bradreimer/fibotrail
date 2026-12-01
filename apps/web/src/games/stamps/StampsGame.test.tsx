@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { fakeServer } from '../../test/server';
 import { installMatchMedia } from '../../test/window';
 import { localDate } from '../today';
 import { saveGame } from './board';
+import { DIM_MS } from './StampsBoard';
 import { hintLineOf } from './StampsGame';
 
 const stats = {
@@ -223,6 +224,61 @@ describe('the Stamps game', () => {
       date: localDate(),
       stamps: [],
       crosses: [6],
+    });
+  });
+
+  describe('dimming the board around a hint', () => {
+    const board = () => screen.getByRole('group', { name: /^Board/ });
+    const dimmed = () => document.querySelectorAll('.stamps-cell__dim').length;
+
+    afterEach(() => vi.useRealTimers());
+
+    async function askHint(cellIndex: number | null) {
+      fakeServer({
+        'GET /api/games/stamps/puzzle': puzzle(),
+        'POST /api/games/stamps/hint': {
+          cell: cellIndex,
+          stamp: true,
+          wrong: false,
+          reason: 'Only one open cell is left in this row.',
+        },
+      });
+      renderGame();
+      await screen.findByRole('heading', { name: 'Stamps #9' });
+      layOutBoard();
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+      await screen.findByText('1 hint');
+    }
+
+    it('dims every other cell, then stops after the dim time', async () => {
+      await askHint(0);
+
+      expect(board()).toHaveClass('stamps-board--hinting');
+      expect(cell(1, 1).querySelector('.stamps-cell__dim')).toBeNull();
+      expect(cell(1, 2).querySelector('.stamps-cell__dim')).not.toBeNull();
+      expect(dimmed()).toBe(5 * 5 - 1);
+
+      act(() => vi.advanceTimersByTime(DIM_MS));
+      expect(board()).not.toHaveClass('stamps-board--hinting');
+      expect(dimmed()).toBe(0);
+      // The ring stays after the dim.
+      expect(cell(1, 1)).toHaveClass('stamps-cell--hint');
+    });
+
+    it('stops at once on a tap, and the tap still marks its cell', async () => {
+      await askHint(0);
+
+      tap(2, 2);
+      expect(board()).not.toHaveClass('stamps-board--hinting');
+      expect(cell(2, 2)).toHaveAccessibleName(/crossed out$/);
+    });
+
+    it("doesn't dim for a hint with no cell", async () => {
+      await askHint(null);
+
+      expect(board()).not.toHaveClass('stamps-board--hinting');
+      expect(dimmed()).toBe(0);
     });
   });
 
