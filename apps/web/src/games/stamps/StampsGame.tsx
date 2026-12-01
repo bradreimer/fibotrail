@@ -234,6 +234,7 @@ function StampsPlay({
         autoCrossed={ruledOut}
         conflicts={broken}
         hint={hint?.cell ?? null}
+        hintKey={hints}
         hintMark={hint && !hint.wrong ? (hint.stamp ? 'stamp' : 'cross') : null}
         onTap={tap}
         onDrag={drag}

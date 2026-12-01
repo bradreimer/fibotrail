@@ -144,6 +144,11 @@ results of the accessibility checklist are also still unrecorded.
   screen ([spec](specs/daily-set.md#the-progress-ring)): "3 of 5 done today", then "All done for
   today ✨". A lost game counts as played, and only games both registries list count. Web only.
   Checked in tests and in Chromium with iPhone 13 emulation, light and dark.
+- [#233](https://github.com/bradreimer/fibotrail/issues/233) A **Stamps** hint dims the rest of
+  the board for 1.5 s ([spec](specs/stamps-game.md#playing)), so your eye goes to the hint cell:
+  600 ms held, then a 900 ms fade, with no fade under reduce motion. A tap, drag, arrow key, Undo,
+  or new hint ends it at once. Web only. Checked in tests and in Chromium, light and dark, not yet
+  on a phone.
 - [#231](https://github.com/bradreimer/fibotrail/issues/231) **Stamps** cells are easier to see
   ([spec](specs/stamps-game.md#playing)). A tap now rings the selected cell, not only keyboard
   focus. The selected and hint rings are two-tone, wider than the region borders, and reach 3:1 on
