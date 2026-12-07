@@ -114,6 +114,48 @@ public class McpTests
         Assert.Contains("id=\"root\"", await page.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("/.well-known/oauth-protected-resource")]
+    [InlineData("/.well-known/oauth-protected-resource/mcp")]
+    [InlineData("/.well-known/oauth-authorization-server")]
+    [InlineData("/.well-known/openid-configuration")]
+    public async Task An_oauth_discovery_path_answers_404_so_a_client_stops_looking(string path)
+    {
+        foreach (var token in new string?[] { Token, null })
+        {
+            await using var app = await TestApp.StartAsync(mcpToken: token);
+            var client = app.App.GetTestClient();
+
+            foreach (var accept in new[] { "application/json", "text/html" })
+            {
+                foreach (var method in new[] { HttpMethod.Get, HttpMethod.Post })
+                {
+                    using var request = new HttpRequestMessage(method, path);
+                    request.Headers.Accept.ParseAdd(accept);
+
+                    var response = await client.SendAsync(request);
+
+                    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+                    Assert.Null(response.Headers.Location);
+                    Assert.Empty(response.Headers.WwwAuthenticate);
+                    Assert.Equal(string.Empty, await response.Content.ReadAsStringAsync());
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public async Task An_oauth_discovery_path_answers_404_with_a_session_too()
+    {
+        await using var app = await TestApp.StartAsync(mcpToken: Token);
+        var browser = await app.SignedInBrowserAsync();
+
+        var response = await browser.GetAsync("/.well-known/oauth-protected-resource");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.DoesNotContain("id=\"root\"", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_notification_gets_202()
     {
