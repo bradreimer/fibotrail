@@ -49,7 +49,7 @@ describe('the MCP screen', () => {
     expect(screen.queryByRole('heading', { name: 'Connect an AI client' })).not.toBeInTheDocument();
   });
 
-  it('shows the address and three ways to connect when the server is on', async () => {
+  it('shows the address and four ways to connect when the server is on', async () => {
     fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
     show();
 
@@ -60,12 +60,16 @@ describe('the MCP screen', () => {
     expect(screen.getByText('https://trips.example.com/mcp')).toBeInTheDocument();
     for (const name of [
       'Claude Code',
+      'VS Code',
       'Claude Desktop, and apps that start a local command',
       'Any client that takes an address and headers',
     ]) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
     expect(screen.getByText(/claude mcp add --transport http fibotrail/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/"Authorization": "Bearer \$\{FIBOTRAIL_MCP_TOKEN\}"/),
+    ).toBeInTheDocument();
     // The token is never filled in. The screen shows only the placeholder.
     expect(document.body.textContent).toContain('YOUR_MCP_TOKEN');
     expect(screen.queryByRole('note')).not.toBeInTheDocument();

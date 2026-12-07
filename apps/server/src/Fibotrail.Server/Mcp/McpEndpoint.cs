@@ -17,15 +17,30 @@ namespace Fibotrail.Server.Mcp;
 public static partial class McpEndpoint
 {
     public const string Route = "/mcp";
+
+    /// <summary>Where an OAuth client looks for metadata after a 401. Fibotrail has none yet.</summary>
+    public const string WellKnownRoute = "/.well-known";
     public const long MaxBodyBytes = 1_048_576;
 
     private static readonly string ServerVersion = typeof(McpEndpoint).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    /// <summary>Answers <c>/mcp</c> before the session checks, so the cookie and anti-forgery rules don't apply to it.</summary>
+    /// <summary>
+    /// Answers <c>/mcp</c> and <c>/.well-known</c> before the session checks, so the cookie and
+    /// anti-forgery rules don't apply to them.
+    /// </summary>
     public static void UseMcp(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
         app.Map(Route, branch => branch.Run(HandleAsync));
+
+        // After a 401, a client such as VS Code looks here for OAuth metadata. Fibotrail has no OAuth
+        // server, so every path answers 404 at once, never a second 401 or a sign-in redirect that
+        // would look like metadata behind a lock. See docs/specs/mcp-server.md#discovery-paths.
+        app.Map(WellKnownRoute, branch => branch.Run(context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return Task.CompletedTask;
+        }));
     }
 
     /// <summary>Writes whether the MCP server is on. The token is never part of the line.</summary>

@@ -3,7 +3,11 @@
 Tracking issue: [#143](https://github.com/bradreimer/fibotrail/issues/143).
 
 The main city of [ADR-023](../adr/ADR-023-the-mcp-server-may-return-a-trips-main-city.md) is
-tracked by [#186](https://github.com/bradreimer/fibotrail/issues/186).
+tracked by [#186](https://github.com/bradreimer/fibotrail/issues/186). The discovery paths and
+the VS Code way to connect are tracked by [#236](https://github.com/bradreimer/fibotrail/issues/236),
+and protocol revision 2026-07-28 by [#237](https://github.com/bradreimer/fibotrail/issues/237).
+OAuth sign-in is [#235](https://github.com/bradreimer/fibotrail/issues/235), and isn't part of this
+spec yet.
 
 ## Purpose
 
@@ -88,9 +92,55 @@ each question.
   `/mcp` through your browser.
 - Only `POST` is allowed. Any other method gets 405 with `Allow: POST`, once the token is right.
 - A body over 1 MiB gets 413.
+- A wrong or missing token gets a 401 with `WWW-Authenticate: Bearer` and no `resource_metadata`,
+  because Fibotrail has no OAuth server yet. The MCP specification makes authorization optional, so
+  a static bearer token is allowed. OAuth sign-in is [#235](https://github.com/bradreimer/fibotrail/issues/235).
 - A wrong token doesn't use up the limit. Only requests with the right token count.
 - The Settings screen shows one line, "MCP server: on" or "MCP server: off", and a button that
   opens the MCP screen. It never shows the token.
+
+### Discovery paths
+
+After a 401, a client such as VS Code looks for OAuth metadata before it gives up or uses the
+header it was given. Think of a locked door with no front desk behind it: the client should learn
+quickly that there is no desk, instead of finding a second locked door.
+
+```text
+VS Code ──POST /mcp──────────────────────────────▶ 401  WWW-Authenticate: Bearer
+VS Code ──GET /.well-known/oauth-protected-resource──▶ 404  (today: 401 from the session check)
+VS Code ──GET /.well-known/oauth-authorization-server─▶ 404
+```
+
+- Every path under `/.well-known/` answers 404 with no body, for any method, with or without a
+  session, and with or without `Accept: text/html`. It never answers 401, never redirects to sign
+  in, and never serves the app.
+- The route is mapped before the session check, as `/mcp` is.
+- When OAuth sign-in ([#235](https://github.com/bradreimer/fibotrail/issues/235)) is built, its
+  metadata documents replace the 404 for their own paths only.
+- Not known yet: whether VS Code then sends the configured `Authorization` header, or asks you to
+  sign in. The manual run in [#236](https://github.com/bradreimer/fibotrail/issues/236) records it.
+
+### Protocol versions
+
+The server speaks the MCP revisions `2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26`, and
+`2024-11-05`. The latest is `2026-07-28`.
+
+- **2026-07-28 has no handshake.** A request carries its version and the client's capabilities in
+  `_meta` (`io.modelcontextprotocol/protocolVersion` and
+  `io.modelcontextprotocol/clientCapabilities`), and the first request can be `tools/list`.
+- **`server/discover`** returns the supported versions, the `tools` capability, and the server's
+  name and version. The exact shape follows the 2026-07-28 specification.
+- Under 2026-07-28, every result has `resultType: "complete"`. The server never returns
+  `"input_required"`, because no tool asks a follow-up question.
+- POST requests may carry the `Mcp-Method` and `Mcp-Name` headers, and the server accepts them.
+  A header that disagrees with the body's method gets 400, unless the 2026-07-28 specification
+  says otherwise. Check it when you build this. The log holds no `Mcp-Name` value other
+  than a tool name.
+- **Older clients keep working.** `initialize` and `ping` still answer for a client that asks for
+  `2025-11-25` or older. `initialize` with an unknown version returns the latest version.
+- The server keeps no session under any version, and never sends `Mcp-Session-Id`.
+- `subscriptions/listen`, multi-round-trip requests, tasks, elicitation, sampling, resources, and
+  prompts aren't offered. A request for one gets "method not supported".
 
 ### What a result may hold
 
@@ -226,9 +276,17 @@ to the server. Settings has an **Open MCP** button that goes to it.
      can't reach it.
   2. **The token**: a line that says it is the `MCP_TOKEN` value in `.env`, and that Fibotrail never
      shows it. The screen only ever shows the word `YOUR_MCP_TOKEN` where the token goes.
-  3. **Three ways to add Fibotrail**, each in its own disclosure with a **Copy** button: the Claude
-     Code command, a settings file for an app that starts a local command (using `mcp-remote`),
-     and a settings file for a client that takes an address and headers.
+  3. **Four ways to add Fibotrail**, each in its own disclosure with a **Copy** button: the Claude
+     Code command, **VS Code**, a settings file for an app that starts a local command (using
+     `mcp-remote`), and a settings file for a client that takes an address and headers.
+- **The VS Code way** is a settings file in the portable `mcpServers` format, with `"type": "http"`,
+  the address, and the header `"Authorization": "Bearer ${FIBOTRAIL_MCP_TOKEN}"`. It goes in
+  `.mcp.json` in the workspace folder, or in `~/.copilot/mcp-config.json` for every workspace. Under
+  it, two commands set `FIBOTRAIL_MCP_TOKEN` to `YOUR_MCP_TOKEN` in a terminal and start VS Code
+  from that terminal with `code .`, so VS Code sees the variable and the token stays out of the
+  file. It doesn't use the older `.vscode/mcp.json` `servers` format or its
+  `inputs`, which VS Code is removing in February 2027. `${FIBOTRAIL_MCP_TOKEN}` is the name of a
+  variable, not a token, so the screen still never shows a token.
 - Under both states: **Questions to try**, **What it can't answer**, and **What your AI client
   sees**.
 - **Questions to try** come from `apps/web/src/mcp/examples.json`. Each has a question, a plain
@@ -284,7 +342,17 @@ to the server. Settings has an **Open MCP** button that goes to it.
   its **Open MCP** button opens the MCP screen.
 - Opening `/mcp-setup` in a browser, or reloading it, shows the app and not the MCP endpoint.
 - With the server off, the MCP screen shows the three steps, and with it on it shows the address and
-  the three ways to connect. Neither shows a token.
+  the four ways to connect. Neither shows a token.
+- The VS Code way parses as JSON, holds the address and `${FIBOTRAIL_MCP_TOKEN}`, and doesn't hold
+  `YOUR_MCP_TOKEN`.
+- `GET /.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/mcp`, and
+  `/.well-known/oauth-authorization-server` with no session return 404, with and without
+  `Accept: text/html`.
+- A 2026-07-28 request that starts with `tools/list`, with its version in `_meta` and no
+  `initialize`, lists the seven tools, and a `collection_visits` call returns the same content as
+  under `2025-06-18`, plus `resultType: "complete"`.
+- `server/discover` lists `2026-07-28` among the supported versions.
+- `initialize` with `2025-06-18` still returns `2025-06-18`, and the whole flow works as before.
 - On a plain HTTP or private address, the MCP screen says the address reaches only your own network.
 - Every example on the MCP screen is a question whose calls run without an error in a test, the
   first is the Disney question, and every tool is used by an example.
@@ -302,8 +370,13 @@ to the server. Settings has an **Open MCP** button that goes to it.
    over HTTPS through your reverse proxy, and a desktop client may need a local bridge. The three
    ways on the MCP screen follow each client's documentation and haven't been run against a real
    client yet. Check each one on a real setup, fix the screen where it differs, and record the
-   steps in a knowledge document.
+   steps in a knowledge document. VS Code is checked first, in
+   [#236](https://github.com/bradreimer/fibotrail/issues/236).
 2. **Is 60 requests a minute the right limit?** It is a guess. A model can call several tools to
    answer one question. Measure on real use and change the number here.
 3. **Should `list_trips` accept a text filter?** Trip names are excluded, so there is nothing to
    search. Leave it out until a question needs it.
+4. **Does VS Code use a static header after OAuth discovery finds nothing?** Not known yet. Its
+   documentation doesn't say what it does after a 401 with no metadata. If a real run shows it
+   still asks you to sign in, only OAuth sign-in
+   ([#235](https://github.com/bradreimer/fibotrail/issues/235)) fixes VS Code.

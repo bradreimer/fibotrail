@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   TOKEN_PLACEHOLDER,
+  VSCODE_ENV_COMMAND,
   bridgeConfig,
   claudeCodeCommand,
   isHomeAddress,
   serverAddress,
   urlConfig,
+  vscodeConfig,
 } from './connect';
 import { EXAMPLES, LIMITS, exampleGroups, toolsOf } from './examples';
 
@@ -66,6 +68,21 @@ describe('the connection text', () => {
     };
     expect(url.mcpServers.fibotrail.url).toBe(address);
     expect(url.mcpServers.fibotrail.headers.Authorization).toBe(`Bearer ${TOKEN_PLACEHOLDER}`);
+  });
+
+  it('gives VS Code a portable .mcp.json that reads the token from an environment variable', () => {
+    const text = vscodeConfig(address);
+    const vscode = JSON.parse(text) as {
+      mcpServers: { fibotrail: { type: string; url: string; headers: Record<string, string> } };
+    };
+    expect(vscode.mcpServers.fibotrail.type).toBe('http');
+    expect(vscode.mcpServers.fibotrail.url).toBe(address);
+    expect(vscode.mcpServers.fibotrail.headers.Authorization).toBe('Bearer ${FIBOTRAIL_MCP_TOKEN}');
+    expect(text).not.toContain(TOKEN_PLACEHOLDER);
+  });
+
+  it('sets the VS Code variable from the placeholder, never from a real token', () => {
+    expect(VSCODE_ENV_COMMAND).toBe(`export FIBOTRAIL_MCP_TOKEN=${TOKEN_PLACEHOLDER}\ncode .`);
   });
 });
 
