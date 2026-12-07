@@ -75,10 +75,10 @@ public static partial class McpEndpoint
             return;
         }
 
-        if (!TokenMatches(context.Request.Headers.Authorization.ToString(), token))
+        if (!await IsAuthorizedAsync(context, settings, token))
         {
             response.StatusCode = StatusCodes.Status401Unauthorized;
-            response.Headers.WWWAuthenticate = "Bearer";
+            response.Headers.WWWAuthenticate = settings.McpOAuthEnabled ? OAuth.OAuthRoutes.Challenge(context.Request) : "Bearer";
             return;
         }
 
@@ -144,6 +144,20 @@ public static partial class McpEndpoint
         if (reply.Body is null) return;
         response.ContentType = "application/json";
         await response.WriteAsync(reply.Body, context.RequestAborted);
+    }
+
+    /// <summary>
+    /// True for <c>MCP_TOKEN</c>, or, with OAuth on, a live access token for this route. See
+    /// docs/specs/mcp-oauth.md#tokens.
+    /// </summary>
+    private static async Task<bool> IsAuthorizedAsync(HttpContext context, ServerSettings settings, string token)
+    {
+        var header = context.Request.Headers.Authorization;
+        if (TokenMatches(header.ToString(), token)) return true;
+        if (!settings.McpOAuthEnabled || OAuth.OAuthRoutes.BearerToken(header) is not { } bearer) return false;
+
+        var store = context.RequestServices.GetRequiredService<OAuth.OAuthStore>();
+        return await store.IsAccessTokenValidAsync(bearer, OAuth.OAuthRoutes.Resource(context.Request), context.RequestAborted);
     }
 
     /// <summary>
@@ -239,8 +253,11 @@ public sealed class McpRateLimiter(TimeProvider time)
     }
 }
 
-/// <summary>Whether the MCP server is on, and the tools it offers. The token is never part of it.</summary>
-public sealed record McpStatus(bool Enabled, IReadOnlyList<string> Tools);
+/// <summary>
+/// Whether the MCP server is on, whether a client can sign in with OAuth, and the tools it offers.
+/// The token is never part of it.
+/// </summary>
+public sealed record McpStatus(bool Enabled, [property: System.Text.Json.Serialization.JsonPropertyName("oauth")] bool OAuth, IReadOnlyList<string> Tools);
 
 /// <summary>The route the MCP screen reads.</summary>
 public static class McpStatusRoutes
@@ -249,7 +266,7 @@ public static class McpStatusRoutes
     {
         ArgumentNullException.ThrowIfNull(api);
         api.MapGet("/mcp/status", (ServerSettings settings) =>
-            TypedResults.Ok(new McpStatus(settings.McpEnabled, [.. McpTools.All.Select(tool => tool.Name)])))
+            TypedResults.Ok(new McpStatus(settings.McpEnabled, settings.McpOAuthEnabled, [.. McpTools.All.Select(tool => tool.Name)])))
             .WithName("GetMcpStatus");
     }
 }

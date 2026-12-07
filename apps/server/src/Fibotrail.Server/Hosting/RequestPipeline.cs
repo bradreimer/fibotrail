@@ -1,5 +1,6 @@
 using Fibotrail.Server.Auth;
 using Fibotrail.Server.Mcp;
+using Fibotrail.Server.OAuth;
 using Fibotrail.Server.Web;
 
 namespace Fibotrail.Server.Hosting;
@@ -16,7 +17,10 @@ public static class RequestPipeline
         app.UseForwardedHeaders();
         app.UseMiddleware<SecurityHeadersMiddleware>();
 
-        // The MCP server answers before the session and anti-forgery checks. It has its own token.
+        // The MCP server and its OAuth discovery and token endpoints answer before the session and
+        // anti-forgery checks. They have their own tokens. OAuth comes first, so its metadata paths
+        // win over the /.well-known 404.
+        app.UseOAuth();
         app.UseMcp();
 
         // API answers aren't compressed. They're small, and a compressed answer that holds a secret

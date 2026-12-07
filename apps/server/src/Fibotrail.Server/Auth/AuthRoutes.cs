@@ -58,8 +58,15 @@ public static class AuthRoutes
 
     private static async Task<IResult> ShowSignInAsync(HttpContext context, AuthService auth, IAntiforgery antiforgery) =>
         await auth.IsPasswordSetAsync(context.RequestAborted)
-            ? HtmlResults.Html(Pages.SignIn(CsrfField(context, antiforgery), null, IsInsecure(context.Request)))
+            ? HtmlResults.Html(Pages.SignIn(CsrfField(context, antiforgery), null, IsInsecure(context.Request), ReturnTo(context.Request.Query["return"])))
             : Results.Redirect("/setup");
+
+    /// <summary>
+    /// Where sign-in goes next: the OAuth authorize screen when it sent the person here, and the app
+    /// otherwise. Any other value is ignored, so sign-in can't send a person to another site.
+    /// </summary>
+    private static string? ReturnTo(Microsoft.Extensions.Primitives.StringValues value) =>
+        value.Count == 1 && OAuth.OAuthRules.IsSignInReturn(value.ToString()) ? value.ToString() : null;
 
     private static async Task<IResult> SignInAsync(
         HttpContext context, AuthService auth, SignInThrottle throttle, IAntiforgery antiforgery)
@@ -73,17 +80,18 @@ public static class AuthRoutes
         await throttle.WaitIfNeededAsync(address, context.RequestAborted);
 
         var form = await context.Request.ReadFormAsync(context.RequestAborted);
+        var returnTo = ReturnTo(form["return"]);
         if (!await auth.VerifyPasswordAsync(form["password"], context.RequestAborted))
         {
             await throttle.RecordFailureAsync(address, context.RequestAborted);
             return HtmlResults.Html(
-                Pages.SignIn(CsrfField(context, antiforgery), Pages.WrongPassword, IsInsecure(context.Request)),
+                Pages.SignIn(CsrfField(context, antiforgery), Pages.WrongPassword, IsInsecure(context.Request), returnTo),
                 StatusCodes.Status401Unauthorized);
         }
 
         await throttle.ClearAsync(address, context.RequestAborted);
         SessionCookie.Write(context.Response, await auth.CreateSessionAsync(context.RequestAborted));
-        return Results.Redirect("/");
+        return Results.Redirect(returnTo ?? "/");
     }
 
     private static async Task<IResult> SignOutAsync(HttpContext context, AuthService auth)

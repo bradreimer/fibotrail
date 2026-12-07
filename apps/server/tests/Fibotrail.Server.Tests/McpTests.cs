@@ -119,11 +119,11 @@ public class McpTests
     [InlineData("/.well-known/oauth-protected-resource/mcp")]
     [InlineData("/.well-known/oauth-authorization-server")]
     [InlineData("/.well-known/openid-configuration")]
-    public async Task An_oauth_discovery_path_answers_404_so_a_client_stops_looking(string path)
+    public async Task An_oauth_discovery_path_answers_404_so_a_client_stops_looking_when_oauth_is_off(string path)
     {
         foreach (var token in new string?[] { Token, null })
         {
-            await using var app = await TestApp.StartAsync(mcpToken: token);
+            await using var app = await TestApp.StartAsync(mcpToken: token, mcpOAuthClients: []);
             var client = app.App.GetTestClient();
 
             foreach (var accept in new[] { "application/json", "text/html" })
@@ -147,7 +147,7 @@ public class McpTests
     [Fact]
     public async Task An_oauth_discovery_path_answers_404_with_a_session_too()
     {
-        await using var app = await TestApp.StartAsync(mcpToken: Token);
+        await using var app = await TestApp.StartAsync(mcpToken: Token, mcpOAuthClients: []);
         var browser = await app.SignedInBrowserAsync();
 
         var response = await browser.GetAsync("/.well-known/oauth-protected-resource");
@@ -423,12 +423,19 @@ public class McpTests
         var onStatus = await (await on.SignedInBrowserAsync()).GetJsonAsync("/api/mcp/status");
 
         Assert.True(onStatus.GetProperty("enabled").GetBoolean());
+        Assert.True(onStatus.GetProperty("oauth").GetBoolean());
         Assert.Equal(7, onStatus.GetProperty("tools").GetArrayLength());
         Assert.DoesNotContain(Token, onStatus.GetRawText(), StringComparison.Ordinal);
 
         await using var off = await TestApp.StartAsync(mcpToken: null);
         var offStatus = await (await off.SignedInBrowserAsync()).GetJsonAsync("/api/mcp/status");
         Assert.False(offStatus.GetProperty("enabled").GetBoolean());
+        Assert.False(offStatus.GetProperty("oauth").GetBoolean());
+
+        await using var noOAuth = await TestApp.StartAsync(mcpToken: Token, mcpOAuthClients: []);
+        var noOAuthStatus = await (await noOAuth.SignedInBrowserAsync()).GetJsonAsync("/api/mcp/status");
+        Assert.True(noOAuthStatus.GetProperty("enabled").GetBoolean());
+        Assert.False(noOAuthStatus.GetProperty("oauth").GetBoolean());
     }
 
     [Fact]

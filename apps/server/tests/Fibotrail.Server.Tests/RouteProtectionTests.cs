@@ -42,7 +42,7 @@ public partial class RouteProtectionTests
     }
 
     [Fact]
-    public async Task The_public_routes_are_exactly_healthz_setup_and_sign_in()
+    public async Task The_public_routes_are_exactly_healthz_setup_sign_in_and_the_oauth_authorize_screen()
     {
         await using var app = await TestApp.StartAsync();
         await app.SignedInBrowserAsync();
@@ -55,6 +55,18 @@ public partial class RouteProtectionTests
 
             Assert.True(open == ServerApp.PublicRoutes.Contains(path), $"{method} {path} answered {(int)response.StatusCode}.");
         }
+    }
+
+    [Fact]
+    public async Task Approving_an_oauth_client_needs_a_session()
+    {
+        await using var app = await TestApp.StartAsync(mcpToken: "a-test-token-that-is-at-least-32-chars-long");
+        await app.SignedInBrowserAsync();
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/oauth/authorize");
+        var response = await app.NewBrowser().SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]

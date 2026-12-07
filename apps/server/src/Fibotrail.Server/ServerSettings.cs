@@ -12,6 +12,13 @@ public sealed class ServerSettings
     public const string DataDirectoryVariable = "FIBOTRAIL_DATA_DIR";
     public const string McpTokenVariable = "MCP_TOKEN";
     public const string TrailImportDirectoryVariable = "TRAIL_IMPORT_DIR";
+    public const string McpOAuthClientsVariable = "MCP_OAUTH_CLIENTS";
+
+    /// <summary>VS Code's client metadata document, the one client allowed when <c>MCP_OAUTH_CLIENTS</c> is unset.</summary>
+    public const string DefaultMcpOAuthClient = "https://vscode.dev/oauth/client-metadata.json";
+
+    /// <summary>The <c>MCP_OAUTH_CLIENTS</c> value that turns OAuth sign-in off.</summary>
+    public const string McpOAuthOff = "none";
     public const string DefaultTrailImportDirectory = "/import";
     public const int MinMcpTokenLength = 32;
     public const int DefaultImmichTimeoutSeconds = 30;
@@ -25,8 +32,10 @@ public sealed class ServerSettings
         Uri? immichExternalUrl = null,
         int immichTimeoutSeconds = DefaultImmichTimeoutSeconds,
         string? mcpToken = null,
-        string trailImportDirectory = DefaultTrailImportDirectory)
+        string trailImportDirectory = DefaultTrailImportDirectory,
+        IReadOnlyList<string>? mcpOAuthClients = null)
     {
+        McpOAuthClients = mcpOAuthClients ?? [DefaultMcpOAuthClient];
         TrailImportDirectory = trailImportDirectory;
         McpToken = string.IsNullOrWhiteSpace(mcpToken) ? null : mcpToken;
         DataDirectory = dataDirectory;
@@ -55,6 +64,15 @@ public sealed class ServerSettings
 
     /// <summary>True when <c>MCP_TOKEN</c> is set, so <c>/mcp</c> answers.</summary>
     public bool McpEnabled => McpToken is not null;
+
+    /// <summary>
+    /// The client metadata URLs that may sign in to <c>/mcp</c> with OAuth. Empty when OAuth is off.
+    /// See ADR-027 and docs/specs/mcp-oauth.md.
+    /// </summary>
+    public IReadOnlyList<string> McpOAuthClients { get; }
+
+    /// <summary>True when the MCP server is on and at least one client may sign in with OAuth.</summary>
+    public bool McpOAuthEnabled => McpEnabled && McpOAuthClients.Count > 0;
 
     /// <summary>How long one Immich request may take.</summary>
     public TimeSpan ImmichTimeout { get; }
@@ -147,8 +165,28 @@ public sealed class ServerSettings
             trailImportDirectory = DefaultTrailImportDirectory;
         }
 
+        var oauthClients = ReadOAuthClients(configuration[McpOAuthClientsVariable], problems);
+
         return problems.Count > 0
             ? (null, problems)
-            : (new ServerSettings(dataDirectory, immichUrl, immichApiKey, externalUrl, timeoutSeconds, mcpToken, trailImportDirectory), problems);
+            : (new ServerSettings(dataDirectory, immichUrl, immichApiKey, externalUrl, timeoutSeconds, mcpToken, trailImportDirectory, oauthClients), problems);
+    }
+
+    /// <summary>
+    /// Reads <c>MCP_OAUTH_CLIENTS</c>: unset or empty is VS Code alone, <c>none</c> is no client, and
+    /// anything else is a comma-separated list of <c>https</c> URLs with a path.
+    /// </summary>
+    private static IReadOnlyList<string> ReadOAuthClients(string? value, List<string> problems)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return [DefaultMcpOAuthClient];
+        if (string.Equals(value.Trim(), McpOAuthOff, StringComparison.OrdinalIgnoreCase)) return [];
+
+        var clients = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (var client in clients.Where(client => !OAuth.OAuthRules.IsClientIdUrl(client)))
+        {
+            problems.Add($"{McpOAuthClientsVariable} has an entry that isn't an https address with a path: {client}. List client metadata addresses separated by commas, or use {McpOAuthOff}.");
+        }
+
+        return [.. clients.Distinct(StringComparer.Ordinal)];
     }
 }

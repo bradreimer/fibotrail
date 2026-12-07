@@ -34,7 +34,7 @@ public static class Pages
         </form>
         """);
 
-    public static string SignIn(string csrfField, string? problem, bool insecure) => Layout(
+    public static string SignIn(string csrfField, string? problem, bool insecure, string? returnTo = null) => Layout(
         "Sign in",
         $"""
         <h1>Sign in</h1>
@@ -42,6 +42,7 @@ public static class Pages
         {Problem(problem)}
         <form method="post" action="/sign-in">
           {csrfField}
+          {(returnTo is null ? string.Empty : $"<input type=\"hidden\" name=\"return\" value=\"{Encode(returnTo)}\">")}
           <input type="text" name="username" value="fibotrail" autocomplete="username" hidden>
           <label for="password">Password</label>
           <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
@@ -52,6 +53,47 @@ public static class Pages
           <p>Run this command on the computer that runs Fibotrail. It asks for a new password and keeps your trips.</p>
           <pre><code>{Encode(ResetCommand)}</code></pre>
         </details>
+        """);
+
+    /// <summary>What an AI client can read, in the words of the MCP screen.</summary>
+    public const string McpReads =
+        "Only counts, dates, distances in kilometers, the names of countries, continents, collections, and parks, and each trip's main city. "
+        + "Never photos, coordinates, routes, trip names, or any other city. It can't change a trip.";
+
+    /// <summary>
+    /// The OAuth consent screen. The hidden fields carry the request back to the server, which checks
+    /// it all again. See docs/specs/mcp-oauth.md#the-authorize-screen.
+    /// </summary>
+    public static string Consent(string csrfField, string clientName, string redirectHost, bool loopback, IEnumerable<KeyValuePair<string, string>> fields)
+    {
+        var hidden = string.Concat(fields.Select(field =>
+            $"<input type=\"hidden\" name=\"{Encode(field.Key)}\" value=\"{Encode(field.Value)}\">"));
+        var warning = loopback
+            ? $"<p class=\"notice\" role=\"status\">Allow only if you just started this sign-in from {Encode(clientName)} on this computer. Another app on the computer could claim to be it.</p>"
+            : string.Empty;
+        return Layout(
+            "Allow access",
+            $"""
+            <h1>Allow {Encode(clientName)} to read your trips?</h1>
+            <p>{Encode(clientName)} asks to use Fibotrail's MCP server. After you allow it, it gets its answer at <strong>{Encode(redirectHost)}</strong>.</p>
+            <p>{Encode(McpReads)}</p>
+            {warning}
+            <form method="post" action="/oauth/authorize">
+              {csrfField}
+              {hidden}
+              <button type="submit" name="decision" value="allow">Allow</button>
+              <button type="submit" name="decision" value="deny" class="secondary">Don't allow</button>
+            </form>
+            """);
+    }
+
+    /// <summary>An OAuth request that can't go back to its client, because the client isn't trusted yet.</summary>
+    public static string OAuthError(string problem) => Layout(
+        "Can't sign in",
+        $"""
+        <h1>This app can't sign in</h1>
+        {Problem(problem)}
+        <p>Nothing was shared. Close this page and check the app's MCP settings.</p>
         """);
 
     public static string NotBuilt() => Layout(

@@ -40,6 +40,13 @@ public sealed class FakeDelay : ISignInDelay
     }
 }
 
+/// <summary>Refuses every request, so a test that forgets a stand-in never reaches the network.</summary>
+public sealed class NoNetworkHandler : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        throw new HttpRequestException("Tests don't reach the network.");
+}
+
 /// <summary>The real server on an in-memory connection, with its own empty data folder.</summary>
 public sealed class TestApp : IAsyncDisposable
 {
@@ -86,13 +93,15 @@ public sealed class TestApp : IAsyncDisposable
     /// <param name="externalUrl">IMMICH_EXTERNAL_URL, or null for an empty one.</param>
     /// <param name="interceptors">Database interceptors, to stop the server at a set point, as a crash would.</param>
     /// <param name="trailImport">The watched folder for GPX files. Null leaves the feature off.</param>
-    public static async Task<TestApp> StartAsync(string? folder = null, FakeImmichServer? immich = null, TimeSpan? immichTimeout = null, ILoggerProvider? logging = null, string? externalUrl = "https://photos.example.com", Fibotrail.Server.Collections.CollectionCatalog? collections = null, string? mcpToken = null, IEnumerable<Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor>? interceptors = null, string? trailImport = null)
+    /// <param name="mcpOAuthClients">MCP_OAUTH_CLIENTS, as read. Null is the default, VS Code. Empty turns OAuth off.</param>
+    /// <param name="oauthTransport">Stands in for the network when Fibotrail fetches a client's metadata.</param>
+    public static async Task<TestApp> StartAsync(string? folder = null, FakeImmichServer? immich = null, TimeSpan? immichTimeout = null, ILoggerProvider? logging = null, string? externalUrl = "https://photos.example.com", Fibotrail.Server.Collections.CollectionCatalog? collections = null, string? mcpToken = null, IEnumerable<Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor>? interceptors = null, string? trailImport = null, IReadOnlyList<string>? mcpOAuthClients = null, Fibotrail.Server.OAuth.ClientMetadataTransport? oauthTransport = null)
     {
         folder ??= Directory.CreateTempSubdirectory("fibotrail-test-").FullName;
         immich ??= new FakeImmichServer();
 
         // The watched folder is off unless a test gives one, so a real /import on the machine never counts.
-        var settings = new ServerSettings(folder, new Uri("http://immich.invalid:2283"), FakeImmichServer.Key, externalUrl is null ? null : new Uri(externalUrl), mcpToken: mcpToken, trailImportDirectory: trailImport ?? Path.Combine(folder, "no-watched-folder"));
+        var settings = new ServerSettings(folder, new Uri("http://immich.invalid:2283"), FakeImmichServer.Key, externalUrl is null ? null : new Uri(externalUrl), mcpToken: mcpToken, trailImportDirectory: trailImport ?? Path.Combine(folder, "no-watched-folder"), mcpOAuthClients: mcpOAuthClients);
         var time = new FakeTime();
         var delay = new FakeDelay();
 
@@ -122,6 +131,9 @@ public sealed class TestApp : IAsyncDisposable
         }
 
         builder.Services.AddSingleton<TimeProvider>(time);
+
+        // No test reaches the network: a client metadata fetch fails unless a test gives a stand-in.
+        builder.Services.AddSingleton(oauthTransport ?? new Fibotrail.Server.OAuth.ClientMetadataTransport(new NoNetworkHandler()));
         builder.Services.AddSingleton<ISignInDelay>(delay);
         builder.Services.AddSingleton(new ImmichTransport(immich));
         builder.Services.AddSingleton(new ImmichOptions(settings.ImmichUrl!, settings.ImmichApiKey!, immichTimeout ?? TimeSpan.FromSeconds(5))

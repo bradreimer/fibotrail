@@ -25,6 +25,57 @@ public sealed class Session
     public DateTime LastUsedAt { get; set; }
 }
 
+/// <summary>
+/// An OAuth authorization code for the MCP route: good once, for 60 seconds. The table holds only
+/// the code's hash. See docs/specs/mcp-oauth.md.
+/// </summary>
+public sealed class OAuthCode
+{
+    public int Id { get; set; }
+
+    public required string CodeHash { get; set; }
+
+    /// <summary>The client's metadata URL.</summary>
+    public required string ClientId { get; set; }
+
+    public required string RedirectUri { get; set; }
+
+    /// <summary>The PKCE S256 challenge the token request's verifier must match.</summary>
+    public required string CodeChallenge { get; set; }
+
+    /// <summary>The MCP route's address, as the client named it.</summary>
+    public required string Resource { get; set; }
+
+    public DateTime ExpiresAt { get; set; }
+}
+
+public enum OAuthTokenKind
+{
+    /// <summary>Calls <c>/mcp</c>, for one hour.</summary>
+    Access,
+
+    /// <summary>Gets a new pair once, within 30 days.</summary>
+    Refresh,
+}
+
+/// <summary>An OAuth access or refresh token for the MCP route. The table holds only its hash.</summary>
+public sealed class OAuthToken
+{
+    public int Id { get; set; }
+
+    public required string TokenHash { get; set; }
+
+    public OAuthTokenKind Kind { get; set; }
+
+    public required string ClientId { get; set; }
+
+    public required string Resource { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime ExpiresAt { get; set; }
+}
+
 /// <summary>One failed sign-in attempt, kept for the sign-in delay.</summary>
 public sealed class SignInFailure
 {
