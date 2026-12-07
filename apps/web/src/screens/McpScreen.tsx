@@ -7,11 +7,14 @@ import {
   MAKE_TOKEN_COMMAND,
   RESTART_COMMAND,
   TOKEN_PLACEHOLDER,
+  VSCODE_ENV_COMMAND,
+  VSCODE_TOKEN_VARIABLE,
   bridgeConfig,
   claudeCodeCommand,
   isHomeAddress,
   serverAddress,
   urlConfig,
+  vscodeConfig,
 } from '../mcp/connect';
 import { EXAMPLES, LIMITS, exampleGroups, toolsOf } from '../mcp/examples';
 import { ErrorState } from '../states/ErrorState';
@@ -88,6 +91,20 @@ function Connect({ address, home }: { address: string; home: boolean }) {
         <summary>Claude Code</summary>
         <p>Run this in a terminal:</p>
         <CodeBlock text={claudeCodeCommand(address)} label="the Claude Code command" />
+      </details>
+      <details className="mcp__client">
+        <summary>VS Code</summary>
+        <p>
+          Save this as <code>.mcp.json</code> in your workspace folder, or as{' '}
+          <code>~/.copilot/mcp-config.json</code> for every workspace:
+        </p>
+        <CodeBlock text={vscodeConfig(address)} label="the VS Code settings" />
+        <p>
+          VS Code reads the token from the <code>{VSCODE_TOKEN_VARIABLE}</code> environment
+          variable, so the token stays out of the file. Set it in a terminal, then start VS Code
+          from that terminal:
+        </p>
+        <CodeBlock text={VSCODE_ENV_COMMAND} label="the commands that set the token for VS Code" />
       </details>
       <details className="mcp__client">
         <summary>Claude Desktop, and apps that start a local command</summary>

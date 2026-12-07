@@ -279,10 +279,12 @@ to the server. Settings has an **Open MCP** button that goes to it.
   3. **Four ways to add Fibotrail**, each in its own disclosure with a **Copy** button: the Claude
      Code command, **VS Code**, a settings file for an app that starts a local command (using
      `mcp-remote`), and a settings file for a client that takes an address and headers.
-- **The VS Code way** is a `.mcp.json` file in the portable `mcpServers` format, with the address
-  and the header `"Authorization": "Bearer ${FIBOTRAIL_MCP_TOKEN}"`. A line under it says to set
-  `FIBOTRAIL_MCP_TOKEN` to the `MCP_TOKEN` value in the environment that starts VS Code, and to keep
-  the token out of the file. It doesn't use the older `.vscode/mcp.json` `servers` format or its
+- **The VS Code way** is a settings file in the portable `mcpServers` format, with `"type": "http"`,
+  the address, and the header `"Authorization": "Bearer ${FIBOTRAIL_MCP_TOKEN}"`. It goes in
+  `.mcp.json` in the workspace folder, or in `~/.copilot/mcp-config.json` for every workspace. Under
+  it, two commands set `FIBOTRAIL_MCP_TOKEN` to `YOUR_MCP_TOKEN` in a terminal and start VS Code
+  from that terminal with `code .`, so VS Code sees the variable and the token stays out of the
+  file. It doesn't use the older `.vscode/mcp.json` `servers` format or its
   `inputs`, which VS Code is removing in February 2027. `${FIBOTRAIL_MCP_TOKEN}` is the name of a
   variable, not a token, so the screen still never shows a token.
 - Under both states: **Questions to try**, **What it can't answer**, and **What your AI client

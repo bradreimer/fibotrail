@@ -598,15 +598,19 @@ results of the accessibility checklist are also still unrecorded.
 
 ## In progress
 
-Nothing is in progress.
+- [#236](https://github.com/bradreimer/fibotrail/issues/236) Connect VS Code to the MCP server.
+  Every `/.well-known/` path now answers 404, so a client that looks for OAuth after a 401 stops
+  at once. Before, it got a second 401 without a session, and the app's page with one. The MCP
+  screen has a **VS Code** way that reads the token from `FIBOTRAIL_MCP_TOKEN`. What's left is
+  the manual run in a current VS Code, recorded in a knowledge document, which also answers open
+  question 4 of the [spec](specs/mcp-server.md).
 
 ## Next
 
 The plan is in [roadmap.md](roadmap.md). Specs are in [specs/](specs/README.md).
 
-- Make the MCP server work with current VS Code. First, end OAuth discovery with a 404 and show the
-  VS Code `.mcp.json` settings ([#236](https://github.com/bradreimer/fibotrail/issues/236)). Then
-  support MCP protocol revision 2026-07-28
+- Make the MCP server work with current VS Code. After
+  [#236](https://github.com/bradreimer/fibotrail/issues/236), support MCP protocol revision 2026-07-28
   ([#237](https://github.com/bradreimer/fibotrail/issues/237)). OAuth sign-in with a client ID
   metadata document comes after, and needs an ADR
   ([#235](https://github.com/bradreimer/fibotrail/issues/235)). See the

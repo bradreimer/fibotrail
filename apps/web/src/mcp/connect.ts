@@ -57,6 +57,32 @@ export function bridgeConfig(address: string): string {
   );
 }
 
+/** The environment variable that VS Code reads the token from. It's a name, never a token. */
+export const VSCODE_TOKEN_VARIABLE = 'FIBOTRAIL_MCP_TOKEN';
+
+/**
+ * For VS Code: a `.mcp.json` file in the portable `mcpServers` format. VS Code fills in
+ * `${NAME}` from the environment it runs in, so the token stays out of the file.
+ */
+export function vscodeConfig(address: string): string {
+  return JSON.stringify(
+    {
+      mcpServers: {
+        fibotrail: {
+          type: 'http',
+          url: address,
+          headers: { Authorization: `Bearer \${${VSCODE_TOKEN_VARIABLE}}` },
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
+/** Sets the variable for VS Code, then starts VS Code from the same terminal so it sees it. */
+export const VSCODE_ENV_COMMAND = `export ${VSCODE_TOKEN_VARIABLE}=${TOKEN_PLACEHOLDER}\ncode .`;
+
 /** For a client that takes a URL and headers. */
 export function urlConfig(address: string): string {
   return JSON.stringify(
