@@ -119,8 +119,10 @@ Fibotrail checks it in this order, and stops at the first failure:
 3. The status is 200 and the body is a JSON object.
 4. `client_id` equals the URL exactly. `client_name` is a non-empty string. `redirect_uris` is a
    non-empty list of strings. `token_endpoint_auth_method`, if present, is `none`.
-5. The request's `redirect_uri` equals one of `redirect_uris` exactly.
+5. The request's `redirect_uri` equals one of `redirect_uris` exactly, and is an `http` or
+   `https` address.
 
+- A field given twice in a request counts as missing.
 - A document is cached for its `Cache-Control: max-age`, at most 24 hours, and for 5 minutes when
   it gives none. A failed fetch isn't cached.
 - These failures never redirect, because the redirect address isn't trusted yet. They show an
@@ -139,8 +141,10 @@ Fibotrail checks it in this order, and stops at the first failure:
   - `code_challenge` is missing, or isn't 43 to 128 characters of `A–Z a–z 0–9 - . _ ~`;
   - `code_challenge_method` isn't `S256`;
   - `resource` isn't `<origin>/mcp`;
-  - `scope` is present and isn't `mcp:read`.
+  - `scope` is present and holds a scope other than `mcp:read` and `offline_access`. A refresh
+    token is issued either way, so `offline_access` changes nothing.
   - `state` is passed back as it came, and left out when it was missing.
+- `GET /oauth/authorize` is a public route, so it can send a signed-out person to sign in.
 - **Without a session**, the screen redirects to `/sign-in?return=<this path and query>`. After a
   correct password, sign-in goes back there. Sign-in follows `return` only when it starts with
   `/oauth/authorize?`. Any other value goes to `/`.
