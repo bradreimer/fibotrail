@@ -604,6 +604,14 @@ Nothing is in progress.
 
 The plan is in [roadmap.md](roadmap.md). Specs are in [specs/](specs/README.md).
 
+- Make the MCP server work with current VS Code. First, end OAuth discovery with a 404 and show the
+  VS Code `.mcp.json` settings ([#236](https://github.com/bradreimer/fibotrail/issues/236)). Then
+  support MCP protocol revision 2026-07-28
+  ([#237](https://github.com/bradreimer/fibotrail/issues/237)). OAuth sign-in with a client ID
+  metadata document comes after, and needs an ADR
+  ([#235](https://github.com/bradreimer/fibotrail/issues/235)). See the
+  [MCP server spec](specs/mcp-server.md).
+
 - Record what hasn't been checked on devices: the Map, the top bar buttons, the sidebar, and **Hide**
   on a phone and an iPad, and the rest of the ADR-007 table for
   [#6](https://github.com/bradreimer/fibotrail/issues/6),
