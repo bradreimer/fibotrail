@@ -363,6 +363,59 @@ public class McpTests
         Assert.Contains(logs.Lines, line => line.Contains("MCP tool collection_visits failed. Argument names: collection", StringComparison.Ordinal));
     }
 
+    private static Task<HttpResponseMessage> PostModernAsync(TestApp app, string method, string? tool, string? versionHeader = "2026-07-28", string? methodHeader = null)
+    {
+        var call = tool is null ? string.Empty : $$$"""
+            "name":"{{{tool}}}","arguments":{},
+            """;
+        const string Meta = """{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}""";
+        var body = $$$"""{"jsonrpc":"2.0","id":1,"method":"{{{method}}}","params":{{{{call}}}"_meta":{{{Meta}}}}}""";
+        var request = new HttpRequestMessage(HttpMethod.Post, "/mcp") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
+        if (versionHeader is not null) request.Headers.Add("MCP-Protocol-Version", versionHeader);
+        request.Headers.Add("Mcp-Method", methodHeader ?? method);
+        if (tool is not null) request.Headers.Add("Mcp-Name", tool);
+        return app.App.GetTestClient().SendAsync(request);
+    }
+
+    [Fact]
+    public async Task A_2026_07_28_client_calls_a_tool_with_no_handshake_and_the_token_stays_out_of_the_logs()
+    {
+        var logs = new CollectingLoggerProvider();
+        var (app, _, _) = await StartWithTripAsync(logging: logs);
+        await using var _ = app;
+
+        var discover = await PostModernAsync(app, "server/discover", null);
+        var call = await PostModernAsync(app, "tools/call", "list_collections");
+
+        Assert.Equal(HttpStatusCode.OK, discover.StatusCode);
+        Assert.Contains("\"2026-07-28\"", await discover.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, call.StatusCode);
+        var text = await call.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(text);
+        Assert.Equal("complete", document.RootElement.GetProperty("result").GetProperty("resultType").GetString());
+        Assert.Contains(logs.Lines, line => line.Contains("MCP tool list_collections: ok", StringComparison.Ordinal));
+        Assert.DoesNotContain(Token, string.Join('\n', logs.Lines) + text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_2026_07_28_request_with_a_missing_or_wrong_header_answers_400()
+    {
+        await using var app = await TestApp.StartAsync(mcpToken: Token);
+
+        foreach (var response in new[]
+        {
+            await PostModernAsync(app, "tools/list", null, versionHeader: null),
+            await PostModernAsync(app, "tools/list", null, versionHeader: "2025-06-18"),
+            await PostModernAsync(app, "tools/list", null, methodHeader: "tools/call"),
+        })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal(-32020, document.RootElement.GetProperty("error").GetProperty("code").GetInt32());
+        }
+    }
+
     [Fact]
     public async Task The_status_route_says_whether_it_is_on_and_never_returns_the_token()
     {

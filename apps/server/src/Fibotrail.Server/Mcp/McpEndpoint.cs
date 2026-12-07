@@ -122,7 +122,12 @@ public static partial class McpEndpoint
         var time = services.GetRequiredService<TimeProvider>();
         var started = time.GetTimestamp();
 
-        var reply = await McpProtocol.HandleAsync(body, ServerVersion, cancellationToken => LoadAsync(services, cancellationToken), context.RequestAborted);
+        var request = context.Request.Headers;
+        var headers = new McpHeaders(
+            request["MCP-Protocol-Version"].FirstOrDefault(),
+            request["Mcp-Method"].FirstOrDefault(),
+            request["Mcp-Name"].FirstOrDefault());
+        var reply = await McpProtocol.HandleAsync(body, headers, ServerVersion, cancellationToken => LoadAsync(services, cancellationToken), context.RequestAborted);
 
         if (reply.Tool is { } tool)
         {

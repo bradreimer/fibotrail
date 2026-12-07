@@ -123,24 +123,55 @@ VS Code ──GET /.well-known/oauth-authorization-server─▶ 404
 ### Protocol versions
 
 The server speaks the MCP revisions `2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26`, and
-`2024-11-05`. The latest is `2026-07-28`.
+`2024-11-05`. The latest is `2026-07-28`. The code is `McpProtocol` in `Fibotrail.Mcp`.
 
-- **2026-07-28 has no handshake.** A request carries its version and the client's capabilities in
-  `_meta` (`io.modelcontextprotocol/protocolVersion` and
-  `io.modelcontextprotocol/clientCapabilities`), and the first request can be `tools/list`.
-- **`server/discover`** returns the supported versions, the `tools` capability, and the server's
-  name and version. The exact shape follows the 2026-07-28 specification.
-- Under 2026-07-28, every result has `resultType: "complete"`. The server never returns
-  `"input_required"`, because no tool asks a follow-up question.
-- POST requests may carry the `Mcp-Method` and `Mcp-Name` headers, and the server accepts them.
-  A header that disagrees with the body's method gets 400, unless the 2026-07-28 specification
-  says otherwise. Check it when you build this. The log holds no `Mcp-Name` value other
-  than a tool name.
-- **Older clients keep working.** `initialize` and `ping` still answer for a client that asks for
-  `2025-11-25` or older. `initialize` with an unknown version returns the latest version.
-- The server keeps no session under any version, and never sends `Mcp-Session-Id`.
-- `subscriptions/listen`, multi-round-trip requests, tasks, elicitation, sampling, resources, and
-  prompts aren't offered. A request for one gets "method not supported".
+Think of two kinds of visitor. A legacy client (2025-11-25 and older) introduces itself once with
+`initialize`, then asks its questions. A modern client (2026-07-28) shows its badge on every
+request instead. The server tells them apart by that badge:
+
+```text
+request ──▶ method is initialize?                         ──yes──▶ legacy
+        └─▶ _meta has a protocolVersion, or server/discover? ──yes──▶ modern: check _meta, headers, version
+                                                          └─no───▶ legacy
+```
+
+**Modern requests (2026-07-28)**
+
+- There is no handshake. Every request carries `io.modelcontextprotocol/protocolVersion` and
+  `io.modelcontextprotocol/clientCapabilities` in `params._meta`, and the first request can be
+  `tools/list` or `tools/call`. Without either field, a request gets 400 with JSON-RPC code `-32602`.
+- Every request carries three headers, checked against the body in this order:
+  `MCP-Protocol-Version` (the `_meta` version), `Mcp-Method` (the method), and, for `tools/call`,
+  `Mcp-Name` (the tool name). A missing or different value gets 400 with code `-32020`, and no tool
+  runs. Values are compared exactly. A value in the `=?base64?…?=` form is decoded first.
+- A version other than `2026-07-28` in `_meta` gets 400 with code `-32022`, and `data` lists every
+  supported version and the one requested. A legacy version in `_meta` is refused the same way,
+  because a legacy version needs `initialize` first.
+- **`server/discover`** returns `supportedVersions` (all five, newest first), `capabilities` with
+  `tools`, `instructions`, `ttlMs`, and `cacheScope`.
+- `tools/list` adds `ttlMs` and `cacheScope` to the tool list. `ttlMs` is 3,600,000 (one hour), a
+  guess: the list only changes with a new release. `cacheScope` is `public`, because the list and
+  the discover result are the same for every caller and hold no trips.
+- Every result has `resultType: "complete"` and the server's name and version in
+  `_meta["io.modelcontextprotocol/serverInfo"]`. The server never returns `"input_required"`,
+  because no tool asks a follow-up question. A tool result holds the same `content`,
+  `structuredContent`, and `isError` as under a legacy version.
+- A method the server doesn't offer, including `ping`, `initialize` with a `_meta` version
+  excepted, `subscriptions/listen`, resources, and prompts, gets 404 with code `-32601`.
+
+**Legacy requests (2025-11-25 and older)**
+
+- `initialize` answers with the requested version when it's a legacy one, and with `2025-11-25`
+  otherwise. It never offers `2026-07-28`, which has no handshake.
+- `ping`, `tools/list`, and `tools/call` answer as before, with no `resultType`. The MCP headers
+  are ignored. An unknown method gets code `-32601` with status 200, as before.
+
+**Both**
+
+- The server keeps no session, never sends `Mcp-Session-Id`, and never relies on an earlier
+  request.
+- The token check, the `Origin` check, the limits, the result vocabulary, and the logging rules
+  are the same. The log holds the tool name, never the value of a header.
 
 ### What a result may hold
 
@@ -353,6 +384,10 @@ to the server. Settings has an **Open MCP** button that goes to it.
   under `2025-06-18`, plus `resultType: "complete"`.
 - `server/discover` lists `2026-07-28` among the supported versions.
 - `initialize` with `2025-06-18` still returns `2025-06-18`, and the whole flow works as before.
+- A 2026-07-28 request with a missing or different `MCP-Protocol-Version`, `Mcp-Method`, or
+  `Mcp-Name` gets 400 with code `-32020`, and loads no data.
+- A 2026-07-28 request that names version `1900-01-01` gets 400 with code `-32022` and the list of
+  supported versions.
 - On a plain HTTP or private address, the MCP screen says the address reaches only your own network.
 - Every example on the MCP screen is a question whose calls run without an error in a test, the
   first is the Disney question, and every tool is used by an example.
