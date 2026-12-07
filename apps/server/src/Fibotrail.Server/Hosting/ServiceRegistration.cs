@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Fibotrail.Server.OAuth;
 
 namespace Fibotrail.Server.Hosting;
 
@@ -47,6 +48,11 @@ public static class ServiceRegistration
         ArgumentNullException.ThrowIfNull(settings);
         services.TryAddSingleton(settings);
         services.TryAddSingleton<McpRateLimiter>();
+
+        // OAuth sign-in for the MCP route. A test puts a stand-in transport in first.
+        services.TryAddSingleton(_ => ClientMetadataTransport.Guarded());
+        services.AddSingleton<ClientMetadataSource>();
+        services.AddScoped<OAuthStore>();
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton(new PasswordHasher(cost ?? Argon2Cost.Default));
         services.TryAddSingleton<ISignInDelay, SignInDelay>();

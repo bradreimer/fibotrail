@@ -75,6 +75,7 @@ Every setting is an environment variable. Docker Compose reads them from `.env`.
 | `IMMICH_TIMEOUT_SECONDS` | `30` | Seconds to wait for one Immich request before it fails and is retried |
 | `IMMICH_API_KEY` | none | The read-only API key. Fibotrail never shows it in the browser or in logs |
 | `MCP_TOKEN` | none | A password of at least 32 characters that turns on the MCP server at `/mcp`, so an AI client can ask questions about your trips. Empty keeps it off. Fibotrail never shows it in the browser or in logs. The **MCP** screen shows how to connect |
+| `MCP_OAUTH_CLIENTS` | VS Code | The AI clients that may sign in to `/mcp` in your browser instead of with `MCP_TOKEN`: the addresses of their client metadata documents, separated by commas. Empty allows VS Code alone. `none` turns sign-in off. It does nothing while `MCP_TOKEN` is empty. See [mcp-oauth.md](../specs/mcp-oauth.md) |
 | `TRAIL_IMPORT_DIR` | `/import` | A folder of GPX files from a GPS logger. Mount it read-only at `/import`, as `docker/compose.example.yml` shows, and the **Inbox** offers each new file to its trip. Without the folder, the feature is off |
 | `FIBOTRAIL_DATA_DIR` | `/data` | The folder for Fibotrail's data. Leave it alone in Docker |
 | `TZ` | UTC. `.env.example` sets `America/Vancouver` | The time zone of the container, which sets the times in logs |
@@ -153,9 +154,9 @@ Your photos are in Immich, not in Fibotrail. Back up Immich the way Immich descr
 
 ## Privacy
 
-Fibotrail makes no request to any outside service. It talks only to your Immich server. It never
-writes to Immich, and it never sends photo data or location data anywhere on its own. The base map
-is bundled in the image.
+Fibotrail makes no request to any outside service, with one exception below. It talks only to
+your Immich server. It never writes to Immich, and it never sends photo data or location data
+anywhere on its own. The base map is bundled in the image.
 
 The one door is the optional MCP server. It is off until you set `MCP_TOKEN`. A client that you
 connect with that token can ask for counts, dates, distances, the names of countries,
@@ -165,6 +166,12 @@ the cloud, its answers go to that model. To keep them at home, connect a client 
 on your own computer. The reasons are in
 [ADR-018](../adr/ADR-018-an-mcp-server-answers-questions-with-coarse-read-only-data.md) and
 [ADR-023](../adr/ADR-023-the-mcp-server-may-return-a-trips-main-city.md).
+
+The exception: when a client such as VS Code signs in to the MCP server in your browser, Fibotrail
+fetches that client's metadata document, by default from `vscode.dev`, to check who is asking. The
+request is a plain HTTPS GET that carries no trip, photo, or location data, and only addresses on
+`MCP_OAUTH_CLIENTS` are fetched. See
+[ADR-027](../adr/ADR-027-fibotrail-is-its-own-oauth-server-for-the-mcp-route.md).
 
 ## Updating and resetting
 

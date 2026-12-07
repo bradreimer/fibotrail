@@ -611,14 +611,19 @@ results of the accessibility checklist are also still unrecorded.
   screen has a **VS Code** way that reads the token from `FIBOTRAIL_MCP_TOKEN`. What's left is
   the manual run in a current VS Code, recorded in a knowledge document, which also answers open
   question 4 of the [spec](specs/mcp-server.md).
+- [#235](https://github.com/bradreimer/fibotrail/issues/235) Sign in to the MCP server from VS Code
+  with OAuth ([ADR-027](adr/ADR-027-fibotrail-is-its-own-oauth-server-for-the-mcp-route.md),
+  [spec](specs/mcp-oauth.md)). Fibotrail is its own authorization server: the 401 from `/mcp` names
+  its metadata, the owner approves VS Code on a consent screen after signing in, and VS Code gets a
+  one-hour access token and a 30-day refresh token, stored as hashes. Only clients on
+  `MCP_OAUTH_CLIENTS`, VS Code by default, may ask, and their metadata document is fetched with a
+  private-address guard. `MCP_TOKEN` still works, and `reset-password` revokes every token. With
+  OAuth on, the MCP screen's VS Code settings hold only the address. What's left is a run in a real
+  VS Code, which answers the spec's open questions about the redirect address and HTTPS.
 
 ## Next
 
 The plan is in [roadmap.md](roadmap.md). Specs are in [specs/](specs/README.md).
-
-- OAuth sign-in for the MCP server with a client ID metadata document, so VS Code signs in with
-  no token. It needs an ADR first ([#235](https://github.com/bradreimer/fibotrail/issues/235)). See
-  the [MCP server spec](specs/mcp-server.md).
 
 - Record what hasn't been checked on devices: the Map, the top bar buttons, the sidebar, and **Hide**
   on a phone and an iPad, and the rest of the ADR-007 table for

@@ -1111,6 +1111,7 @@ export interface components {
         Mark: "right" | "close" | "wrong" | "earlier" | "later";
         McpStatus: {
             enabled: boolean;
+            oauth: boolean;
             tools: string[];
         };
         OffsetChange: {

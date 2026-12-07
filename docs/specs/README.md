@@ -77,4 +77,5 @@ None.
 | [stamps-game.md](stamps-game.md) | The Stamps game: place one stamp in each row, column, and trip, with no two touching |
 | [daily-set.md](daily-set.md) | The day's games as one set: a progress ring, Share today, and a shared end screen |
 | [mcp-server.md](mcp-server.md) | A read-only MCP server that answers questions about your travel with coarse data and a token |
+| [mcp-oauth.md](mcp-oauth.md) | MCP clients such as VS Code sign in with OAuth and a client ID metadata document |
 | [release.md](release.md) | The accessibility checks, README, and tagged image for version 0.1 |

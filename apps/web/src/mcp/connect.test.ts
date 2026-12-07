@@ -9,6 +9,7 @@ import {
   serverAddress,
   urlConfig,
   vscodeConfig,
+  vscodeSignInConfig,
 } from './connect';
 import { EXAMPLES, LIMITS, exampleGroups, toolsOf } from './examples';
 
@@ -79,6 +80,12 @@ describe('the connection text', () => {
     expect(vscode.mcpServers.fibotrail.url).toBe(address);
     expect(vscode.mcpServers.fibotrail.headers.Authorization).toBe('Bearer ${FIBOTRAIL_MCP_TOKEN}');
     expect(text).not.toContain(TOKEN_PLACEHOLDER);
+  });
+
+  it('gives VS Code only the type and the address when it signs in with OAuth', () => {
+    expect(JSON.parse(vscodeSignInConfig(address))).toEqual({
+      mcpServers: { fibotrail: { type: 'http', url: address } },
+    });
   });
 
   it('sets the VS Code variable from the placeholder, never from a real token', () => {

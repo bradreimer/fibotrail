@@ -80,6 +80,14 @@ export function vscodeConfig(address: string): string {
   );
 }
 
+/**
+ * For VS Code when Fibotrail offers OAuth sign-in: only the address. VS Code finds the sign-in
+ * itself and opens a browser the first time. See docs/specs/mcp-oauth.md.
+ */
+export function vscodeSignInConfig(address: string): string {
+  return JSON.stringify({ mcpServers: { fibotrail: { type: 'http', url: address } } }, null, 2);
+}
+
 /** Sets the variable for VS Code, then starts VS Code from the same terminal so it sees it. */
 export const VSCODE_ENV_COMMAND = `export ${VSCODE_TOKEN_VARIABLE}=${TOKEN_PLACEHOLDER}\ncode .`;
 

@@ -9,8 +9,11 @@ namespace Fibotrail.Server;
 /// </summary>
 public static class ServerApp
 {
-    /// <summary>The routes that need no session. Static files are also public.</summary>
-    public static readonly IReadOnlyList<string> PublicRoutes = ["/healthz", "/setup", "/sign-in"];
+    /// <summary>
+    /// The routes that need no session. Static files are also public. Only the GET of
+    /// <c>/oauth/authorize</c> is public: it sends a signed-out person to sign in. Its POST needs a session.
+    /// </summary>
+    public static readonly IReadOnlyList<string> PublicRoutes = ["/healthz", "/setup", "/sign-in", "/oauth/authorize"];
 
     public static WebApplication Create(WebApplicationBuilder builder, ServerSettings settings, Argon2Cost? cost = null)
     {

@@ -3018,11 +3018,15 @@
       "McpStatus": {
         "required": [
           "enabled",
+          "oauth",
           "tools"
         ],
         "type": "object",
         "properties": {
           "enabled": {
+            "type": "boolean"
+          },
+          "oauth": {
             "type": "boolean"
           },
           "tools": {

@@ -98,6 +98,10 @@ public sealed class AuthService(FibotrailDbContext db, PasswordHasher hasher, Ti
         await db.SaveChangesAsync(cancellationToken);
         await db.Sessions.ExecuteDeleteAsync(cancellationToken);
         await db.SignInFailures.ExecuteDeleteAsync(cancellationToken);
+
+        // Every MCP client signs in again too. See docs/specs/mcp-oauth.md#tokens.
+        await db.OAuthCodes.ExecuteDeleteAsync(cancellationToken);
+        await db.OAuthTokens.ExecuteDeleteAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return new PasswordChange(SetupOutcome.Done);
     }

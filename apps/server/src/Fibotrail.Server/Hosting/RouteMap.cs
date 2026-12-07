@@ -5,6 +5,7 @@ using Fibotrail.Server.Immich;
 using Fibotrail.Server.Insights;
 using Fibotrail.Server.Map;
 using Fibotrail.Server.Mcp;
+using Fibotrail.Server.OAuth;
 using Fibotrail.Server.Trails;
 using Fibotrail.Server.Trips;
 using Fibotrail.Server.Web;
@@ -20,6 +21,7 @@ public static class RouteMap
 
         app.MapHealthRoutes(app.Configuration);
         app.MapAuthRoutes();
+        app.MapOAuthRoutes();
 
         var api = app.MapGroup("/api").WithTags("Fibotrail");
         api.MapSessionRoute();

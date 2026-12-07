@@ -37,6 +37,10 @@ public sealed class FibotrailDbContext(DbContextOptions<FibotrailDbContext> opti
 
     public DbSet<TrailImport> TrailImports => Set<TrailImport>();
 
+    public DbSet<OAuthCode> OAuthCodes => Set<OAuthCode>();
+
+    public DbSet<OAuthToken> OAuthTokens => Set<OAuthToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Credential>(entity =>
@@ -121,6 +125,20 @@ public sealed class FibotrailDbContext(DbContextOptions<FibotrailDbContext> opti
             entity.ToTable("trail");
             entity.HasIndex(trail => trail.DecisionId);
             entity.HasOne<Decision>().WithMany().HasForeignKey(trail => trail.DecisionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OAuthCode>(entity =>
+        {
+            entity.ToTable("oauth_code");
+            entity.HasIndex(code => code.CodeHash).IsUnique();
+        });
+
+        modelBuilder.Entity<OAuthToken>(entity =>
+        {
+            entity.ToTable("oauth_token");
+            entity.HasIndex(token => token.TokenHash).IsUnique();
+            entity.HasIndex(token => token.ExpiresAt);
+            entity.Property(token => token.Kind).HasConversion<string>();
         });
 
         modelBuilder.Entity<TrailImport>(entity =>
