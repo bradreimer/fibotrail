@@ -36,7 +36,7 @@ describe('the MCP screen', () => {
   });
 
   it('says the server is off and shows the three steps that turn it on', async () => {
-    fakeServer({ 'GET /api/mcp/status': { enabled: false, tools: [] } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: false, oauth: false, tools: [] } });
     show();
 
     expect(await screen.findByRole('heading', { name: 'Turn it on' })).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe('the MCP screen', () => {
   });
 
   it('shows the address and four ways to connect when the server is on', async () => {
-    fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: false, tools: TOOLS } });
     show();
 
     expect(
@@ -75,9 +75,21 @@ describe('the MCP screen', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
+  it('gives VS Code only the address when it can sign in with OAuth', async () => {
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: true, tools: TOOLS } });
+    show();
+
+    await screen.findByRole('heading', { name: 'Connect an AI client' });
+    const vscode = screen.getByText('VS Code').closest('details')!;
+    expect(within(vscode).getByText(/opens your browser/)).toBeInTheDocument();
+    expect(vscode.textContent).not.toContain('FIBOTRAIL_MCP_TOKEN');
+    expect(vscode.textContent).not.toContain('YOUR_MCP_TOKEN');
+    expect(vscode.textContent).toContain('"url": "https://trips.example.com/mcp"');
+  });
+
   it('warns that a home address is out of reach for a cloud client', async () => {
     vi.stubGlobal('location', new URL('http://192.168.1.20:11235/mcp'));
-    fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: false, tools: TOOLS } });
     show();
 
     const note = await screen.findByRole('note');
@@ -86,7 +98,7 @@ describe('the MCP screen', () => {
   });
 
   it('lists every example question with its tools, starting with the Disney question', async () => {
-    fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: false, tools: TOOLS } });
     show();
 
     const examples = await screen.findByRole('heading', { name: 'Questions to try' });
@@ -100,7 +112,7 @@ describe('the MCP screen', () => {
   });
 
   it('says what it cannot answer, and what the client sees', async () => {
-    fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: false, tools: TOOLS } });
     show();
 
     const limits = (await screen.findByRole('heading', { name: "What it can't answer" })).closest(
@@ -117,7 +129,7 @@ describe('the MCP screen', () => {
   it('copies the address and says so', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: false, tools: TOOLS } });
     show();
 
     await userEvent.click(await screen.findByRole('button', { name: /Copy the server address/ }));
@@ -129,7 +141,7 @@ describe('the MCP screen', () => {
   it('copies an example question', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: false, tools: TOOLS } });
     show();
 
     await userEvent.click(
@@ -146,7 +158,7 @@ describe('the MCP screen', () => {
       ...navigator,
       clipboard: { writeText: vi.fn().mockRejectedValue(new Error('no')) },
     });
-    fakeServer({ 'GET /api/mcp/status': { enabled: true, tools: TOOLS } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: true, oauth: false, tools: TOOLS } });
     show();
 
     await userEvent.click(await screen.findByRole('button', { name: /Copy the server address/ }));
@@ -163,15 +175,15 @@ describe('the MCP screen', () => {
   });
 
   it('shows a loading state first', () => {
-    fakeServer({ 'GET /api/mcp/status': { enabled: false, tools: [] } });
+    fakeServer({ 'GET /api/mcp/status': { enabled: false, oauth: false, tools: [] } });
     show();
 
     expect(screen.getByText('Loading the MCP screen')).toBeInTheDocument();
   });
 
   it.each([
-    ['off', { enabled: false, tools: [] }],
-    ['on', { enabled: true, tools: TOOLS }],
+    ['off', { enabled: false, oauth: false, tools: [] }],
+    ['on', { enabled: true, oauth: false, tools: TOOLS }],
   ])('has no accessibility problems when the server is %s', async (_name, answer) => {
     fakeServer({ 'GET /api/mcp/status': answer });
     const { container } = show();

@@ -15,6 +15,7 @@ import {
   serverAddress,
   urlConfig,
   vscodeConfig,
+  vscodeSignInConfig,
 } from '../mcp/connect';
 import { EXAMPLES, LIMITS, exampleGroups, toolsOf } from '../mcp/examples';
 import { ErrorState } from '../states/ErrorState';
@@ -63,7 +64,7 @@ function TurnOn() {
   );
 }
 
-function Connect({ address, home }: { address: string; home: boolean }) {
+function Connect({ address, home, oauth }: { address: string; home: boolean; oauth: boolean }) {
   return (
     <section className="settings__section" aria-labelledby="mcp-connect">
       <h2 className="state__title" id="mcp-connect">
@@ -98,13 +99,28 @@ function Connect({ address, home }: { address: string; home: boolean }) {
           Save this as <code>.mcp.json</code> in your workspace folder, or as{' '}
           <code>~/.copilot/mcp-config.json</code> for every workspace:
         </p>
-        <CodeBlock text={vscodeConfig(address)} label="the VS Code settings" />
-        <p>
-          VS Code reads the token from the <code>{VSCODE_TOKEN_VARIABLE}</code> environment
-          variable, so the token stays out of the file. Set it in a terminal, then start VS Code
-          from that terminal:
-        </p>
-        <CodeBlock text={VSCODE_ENV_COMMAND} label="the commands that set the token for VS Code" />
+        {oauth ? (
+          <>
+            <CodeBlock text={vscodeSignInConfig(address)} label="the VS Code settings" />
+            <p>
+              It holds no token. The first time VS Code connects, it opens your browser. Sign in to
+              Fibotrail, then choose <strong>Allow</strong>.
+            </p>
+          </>
+        ) : (
+          <>
+            <CodeBlock text={vscodeConfig(address)} label="the VS Code settings" />
+            <p>
+              VS Code reads the token from the <code>{VSCODE_TOKEN_VARIABLE}</code> environment
+              variable, so the token stays out of the file. Set it in a terminal, then start VS Code
+              from that terminal:
+            </p>
+            <CodeBlock
+              text={VSCODE_ENV_COMMAND}
+              label="the commands that set the token for VS Code"
+            />
+          </>
+        )}
       </details>
       <details className="mcp__client">
         <summary>Claude Desktop, and apps that start a local command</summary>
@@ -234,7 +250,11 @@ export function McpScreen() {
         example: "{EXAMPLES[0]?.question}"
       </p>
       {status.data.enabled ? (
-        <Connect address={serverAddress(origin)} home={isHomeAddress(origin)} />
+        <Connect
+          address={serverAddress(origin)}
+          home={isHomeAddress(origin)}
+          oauth={status.data.oauth}
+        />
       ) : (
         <TurnOn />
       )}
