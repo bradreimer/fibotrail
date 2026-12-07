@@ -73,3 +73,4 @@ What becomes easier, what becomes harder, and what must stay true?
 | [ADR-024](ADR-024-a-gps-trail-is-a-kept-file-that-belongs-to-a-trips-decision.md) | A GPS trail is a kept file that belongs to a trip's decision | Accepted |
 | [ADR-025](ADR-025-a-position-from-a-trail-is-shown-and-never-stored.md) | A position from a trail is shown, and never stored | Accepted |
 | [ADR-026](ADR-026-a-watched-folder-is-a-read-only-mount-scanned-by-hash.md) | A watched folder is a read-only mount, scanned by hash | Accepted |
+| [ADR-027](ADR-027-fibotrail-is-its-own-oauth-server-for-the-mcp-route.md) | Fibotrail is its own OAuth server for the MCP route | Accepted |

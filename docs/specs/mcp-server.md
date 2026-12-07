@@ -6,8 +6,8 @@ The main city of [ADR-023](../adr/ADR-023-the-mcp-server-may-return-a-trips-main
 tracked by [#186](https://github.com/bradreimer/fibotrail/issues/186). The discovery paths and
 the VS Code way to connect are tracked by [#236](https://github.com/bradreimer/fibotrail/issues/236),
 and protocol revision 2026-07-28 by [#237](https://github.com/bradreimer/fibotrail/issues/237).
-OAuth sign-in is [#235](https://github.com/bradreimer/fibotrail/issues/235), and isn't part of this
-spec yet.
+OAuth sign-in is [#235](https://github.com/bradreimer/fibotrail/issues/235), specified in
+[mcp-oauth.md](mcp-oauth.md).
 
 ## Purpose
 
@@ -92,9 +92,9 @@ each question.
   `/mcp` through your browser.
 - Only `POST` is allowed. Any other method gets 405 with `Allow: POST`, once the token is right.
 - A body over 1 MiB gets 413.
-- A wrong or missing token gets a 401 with `WWW-Authenticate: Bearer` and no `resource_metadata`,
-  because Fibotrail has no OAuth server yet. The MCP specification makes authorization optional, so
-  a static bearer token is allowed. OAuth sign-in is [#235](https://github.com/bradreimer/fibotrail/issues/235).
+- A wrong or missing token gets a 401 with `WWW-Authenticate: Bearer`. With OAuth on, the header
+  also names the protected resource metadata, per [mcp-oauth.md](mcp-oauth.md#discovery). The
+  route accepts `MCP_TOKEN` or an OAuth access token.
 - A wrong token doesn't use up the limit. Only requests with the right token count.
 - The Settings screen shows one line, "MCP server: on" or "MCP server: off", and a button that
   opens the MCP screen. It never shows the token.
@@ -113,10 +113,9 @@ VS Code ──GET /.well-known/oauth-authorization-server─▶ 404
 
 - Every path under `/.well-known/` answers 404 with no body, for any method, with or without a
   session, and with or without `Accept: text/html`. It never answers 401, never redirects to sign
-  in, and never serves the app.
+  in, and never serves the app. With OAuth on, the three metadata paths of
+  [mcp-oauth.md](mcp-oauth.md#discovery) are the exception.
 - The route is mapped before the session check, as `/mcp` is.
-- When OAuth sign-in ([#235](https://github.com/bradreimer/fibotrail/issues/235)) is built, its
-  metadata documents replace the 404 for their own paths only.
 - Not known yet: whether VS Code then sends the configured `Authorization` header, or asks you to
   sign in. The manual run in [#236](https://github.com/bradreimer/fibotrail/issues/236) records it.
 
