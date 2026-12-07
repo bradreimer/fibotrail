@@ -31,7 +31,26 @@ public class ProtocolTests
     {
         var reply = await SendAsync("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"1999-01-01"}}""");
 
-        Assert.Equal(McpProtocol.LatestVersion, (string?)Json(reply)["result"]!["protocolVersion"]);
+        Assert.Equal(McpProtocol.LatestLegacyVersion, (string?)Json(reply)["result"]!["protocolVersion"]);
+    }
+
+    [Theory]
+    [InlineData("2025-11-25")]
+    [InlineData("2025-06-18")]
+    public async Task Initialize_still_answers_a_legacy_client_with_its_own_version(string version)
+    {
+        var reply = await SendAsync($$$"""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"{{{version}}}"}}""");
+
+        Assert.Equal(version, (string?)Json(reply)["result"]!["protocolVersion"]);
+        Assert.Null(Json(reply)["result"]!["resultType"]);
+    }
+
+    [Fact]
+    public async Task Initialize_never_offers_the_modern_version_which_has_no_handshake()
+    {
+        var reply = await SendAsync("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2026-07-28"}}""");
+
+        Assert.Equal(McpProtocol.LatestLegacyVersion, (string?)Json(reply)["result"]!["protocolVersion"]);
     }
 
     [Fact]

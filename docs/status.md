@@ -33,6 +33,13 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#237](https://github.com/bradreimer/fibotrail/issues/237) **The MCP server speaks revision
+  2026-07-28** ([spec](specs/mcp-server.md#protocol-versions)). A modern client needs no
+  `initialize`: each request names its version in `_meta`, and the `MCP-Protocol-Version`,
+  `Mcp-Method`, and `Mcp-Name` headers must match the body, or the request gets 400. The new
+  `server/discover` lists the five supported versions. Every modern result has `resultType` and
+  the server's name, and the tool list and discover result carry a one-hour cache hint. Legacy
+  clients, up to 2025-11-25, still open with `initialize` and see no change.
 - [#229](https://github.com/bradreimer/fibotrail/issues/229) **Long numbers fit their stat tile**
   ([spec](specs/insights.md#requirements)). Each stat tile is a size container, and one
   `StatValue` component on Insights, Map, and the trip page gives the CSS an estimate of the
@@ -609,12 +616,9 @@ results of the accessibility checklist are also still unrecorded.
 
 The plan is in [roadmap.md](roadmap.md). Specs are in [specs/](specs/README.md).
 
-- Make the MCP server work with current VS Code. After
-  [#236](https://github.com/bradreimer/fibotrail/issues/236), support MCP protocol revision 2026-07-28
-  ([#237](https://github.com/bradreimer/fibotrail/issues/237)). OAuth sign-in with a client ID
-  metadata document comes after, and needs an ADR
-  ([#235](https://github.com/bradreimer/fibotrail/issues/235)). See the
-  [MCP server spec](specs/mcp-server.md).
+- OAuth sign-in for the MCP server with a client ID metadata document, so VS Code signs in with
+  no token. It needs an ADR first ([#235](https://github.com/bradreimer/fibotrail/issues/235)). See
+  the [MCP server spec](specs/mcp-server.md).
 
 - Record what hasn't been checked on devices: the Map, the top bar buttons, the sidebar, and **Hide**
   on a phone and an iPad, and the rest of the ADR-007 table for
