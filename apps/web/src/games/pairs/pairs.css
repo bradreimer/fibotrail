@@ -1,0 +1,94 @@
+/* The Pairs game. See docs/specs/pairs-game.md. */
+.pairs-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-inline-size: 30rem;
+  margin-block-start: 1rem;
+}
+
+.pairs-card {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--fibo-teal);
+  border-radius: 0.75rem;
+  background: var(--fibo-mist);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.pairs-card--matched {
+  border-color: transparent;
+}
+
+.pairs-card__photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  animation: pairs-turn 233ms ease-out;
+}
+
+@keyframes pairs-turn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pairs-card__photo {
+    animation: none;
+  }
+}
+
+.pairs__turns {
+  text-align: center;
+}
+
+.pairs-peek {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 85%);
+  pointer-events: none;
+}
+
+.pairs-peek__photo {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+
+.pairs-album {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pairs-album__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block: 0 0.25rem;
+}
+
+.pairs-album__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pairs-album__photo {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}

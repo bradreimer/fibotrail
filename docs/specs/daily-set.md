@@ -19,7 +19,7 @@ you've filled in.
  │  ◔ 3 of 5 done today    │      │ Solved in 2:41          │
  │  [Share today]          │      │ [photos]                │
  │  Timeline ✓  Slide ✓    │ ──▶  │ [Share]  Stats          │
- │  Pin ✓  Fetch ·  Stamps │      │ [Next game: Fetch →]    │
+ │  Pin ✓  Fetch ·  Pairs  │      │ [Next game: Fetch →]    │
  └─────────────────────────┘      └─────────────────────────┘
 ```
 
@@ -99,7 +99,7 @@ and go straight from one game to the next, so that the day's games feel like one
 
   Fibotrail Slide #10 42 moves
 
-  Fibotrail Stamps #10 Sat 8×8 4:12 💡0
+  Fibotrail Pairs #10 11 turns
   ```
 
 - The puzzle number is the same for every game on a day, so the summary line uses it once.

@@ -394,7 +394,7 @@ public sealed class GameResult
 
     /// <summary>
     /// How long a timed game took, in seconds, as the browser reported it. Null for a game without a
-    /// clock. See docs/specs/games.md#timed-games.
+    /// clock. No current game sets it; old Stamps rows keep theirs.
     /// </summary>
     public int? Seconds { get; set; }
 

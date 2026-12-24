@@ -192,7 +192,7 @@ describe('the Slide game', () => {
   it('shows the whole photo with the trip name, dates, and place when played', async () => {
     fakeServer({
       'GET /api/games/slide/puzzle': puzzle(result),
-      'GET /api/games': gamesList(['timeline', 'slide', 'pin', 'fetch', 'stamps']),
+      'GET /api/games': gamesList(['timeline', 'slide', 'pin', 'fetch', 'pairs']),
     });
     const { container } = renderGame();
 
