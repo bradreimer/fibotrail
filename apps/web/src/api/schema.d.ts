@@ -708,14 +708,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/games/stamps/puzzle": {
+    "/api/games/pairs/puzzle": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["GetStampsPuzzle"];
+        get: operations["GetPairsPuzzle"];
         put?: never;
         post?: never;
         delete?: never;
@@ -724,7 +724,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/games/stamps/hint": {
+    "/api/games/pairs/results": {
         parameters: {
             query?: never;
             header?: never;
@@ -733,23 +733,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["PostStampsHint"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/stamps/results": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["PostStampsResult"];
+        post: operations["PostPairsResult"];
         delete?: never;
         options?: never;
         head?: never;
@@ -954,16 +938,6 @@ export interface components {
             /** Format: int32 */
             bestStreak: number;
             tries: number[];
-            times?: null | components["schemas"]["GameTime"][];
-        };
-        GameTime: {
-            label: string;
-            /** Format: int32 */
-            days: number;
-            /** Format: int32 */
-            best: number;
-            /** Format: int32 */
-            average: number;
         };
         GeoPoint: {
             /** Format: double */
@@ -1122,6 +1096,48 @@ export interface components {
         OffsetSource: "you" | "estimated" | "none" | "trial";
         OnTheWayChange: {
             onTheWay: boolean;
+        };
+        PairsAlbumView: {
+            /** Format: int32 */
+            tripId: number;
+            tripName: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            photos: components["schemas"]["PairsPhotoView"][];
+        };
+        PairsCardView: {
+            photoId: string;
+            /** Format: int32 */
+            pair: number;
+        };
+        PairsPhotoView: {
+            photoId: string;
+            immichUrl: null | string;
+        };
+        PairsPuzzleView: {
+            /** Format: int32 */
+            number: number;
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            tripsNeeded: number;
+            cards: components["schemas"]["PairsCardView"][];
+            result: null | components["schemas"]["PairsResultView"];
+        };
+        PairsResultRequest: {
+            /** Format: date */
+            date: string;
+            turns: number[][];
+        };
+        PairsResultView: {
+            solved: boolean;
+            /** Format: int32 */
+            turns: number;
+            share: string;
+            album: components["schemas"]["PairsAlbumView"][];
+            stats: components["schemas"]["GameStats"];
         };
         PhotoInfo: {
             id: string;
@@ -1296,71 +1312,6 @@ export interface components {
             moves: number;
             share: string;
             answer: components["schemas"]["SlideAnswerView"];
-            stats: components["schemas"]["GameStats"];
-        };
-        StampsHintRequest: {
-            /** Format: date */
-            date: string;
-            stamps: number[];
-            crosses: number[];
-        };
-        StampsHintView: {
-            /** Format: int32 */
-            cell: null | number;
-            stamp: boolean;
-            wrong: boolean;
-            reason: string;
-        };
-        StampsPassportView: {
-            /** Format: int32 */
-            cell: number;
-            region: string;
-            photoId: string;
-            /** Format: int32 */
-            tripId: number;
-            tripName: string;
-            /** Format: date */
-            startDate: string;
-            /** Format: date */
-            endDate: string;
-            immichUrl: null | string;
-        };
-        StampsPuzzleView: {
-            /** Format: int32 */
-            number: number;
-            /** Format: date */
-            date: string;
-            /** Format: int32 */
-            tripsNeeded: number;
-            /** Format: int32 */
-            size: number;
-            label: string;
-            weekday: string;
-            rule: string;
-            sizeNote: null | string;
-            regions: string[];
-            photos: string[];
-            result: null | components["schemas"]["StampsResultView"];
-        };
-        StampsResultRequest: {
-            /** Format: date */
-            date: string;
-            stamps: number[];
-            /** Format: int32 */
-            seconds: number;
-            /** Format: int32 */
-            hints: number;
-        };
-        StampsResultView: {
-            solved: boolean;
-            /** Format: int32 */
-            size: number;
-            /** Format: int32 */
-            seconds: number;
-            /** Format: int32 */
-            hints: number;
-            share: string;
-            passport: components["schemas"]["StampsPassportView"][];
             stats: components["schemas"]["GameStats"];
         };
         Suggestion: {
@@ -3042,7 +2993,7 @@ export interface operations {
             };
         };
     };
-    GetStampsPuzzle: {
+    GetPairsPuzzle: {
         parameters: {
             query: {
                 date: string;
@@ -3059,7 +3010,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StampsPuzzleView"];
+                    "application/json": components["schemas"]["PairsPuzzleView"];
                 };
             };
             /** @description Bad Request */
@@ -3073,7 +3024,7 @@ export interface operations {
             };
         };
     };
-    PostStampsHint: {
+    PostPairsResult: {
         parameters: {
             query?: never;
             header?: never;
@@ -3082,7 +3033,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StampsHintRequest"];
+                "application/json": components["schemas"]["PairsResultRequest"];
             };
         };
         responses: {
@@ -3092,40 +3043,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StampsHintView"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    PostStampsResult: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StampsResultRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StampsResultView"];
+                    "application/json": components["schemas"]["PairsResultView"];
                 };
             };
             /** @description Bad Request */

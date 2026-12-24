@@ -60,31 +60,6 @@ describe('the Games screen', () => {
     expect(screen.queryByText('Ghost')).not.toBeInTheDocument();
   });
 
-  it('shows a timed game’s best time on its card, and no time on other cards', async () => {
-    fakeServer({
-      'GET /api/games': [
-        timeline,
-        {
-          ...timeline,
-          id: 'stamps',
-          name: 'Stamps',
-          stats: {
-            ...stats,
-            times: [
-              { label: '6 × 6', days: 2, best: 95, average: 120 },
-              { label: '7 × 7', days: 1, best: 161, average: 161 },
-            ],
-          },
-        },
-      ],
-    });
-    renderAt('/games');
-
-    const card = await screen.findByRole('link', { name: /Stamps/ });
-    expect(card).toHaveTextContent("Today's puzzle is ready · 3-day streak · best 1:35");
-    expect(screen.getByRole('link', { name: /Timeline/ })).not.toHaveTextContent('best');
-  });
-
   it('shows today’s progress, counting lost games and only games both registries list', async () => {
     fakeServer({
       'GET /api/games': [
@@ -121,10 +96,10 @@ describe('the Games screen', () => {
         { ...timeline, id: 'slide', name: 'Slide', share: null },
         {
           ...timeline,
-          id: 'stamps',
-          name: 'Stamps',
+          id: 'pairs',
+          name: 'Pairs',
           playedToday: true,
-          share: 'Fibotrail Stamps #9',
+          share: 'Fibotrail Pairs #9',
         },
       ],
     });
@@ -133,7 +108,7 @@ describe('the Games screen', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Share today' }));
 
     expect(writeText).toHaveBeenCalledWith(
-      `Fibotrail #${puzzleNumber(localDate())} · 2 of 3 games\n\nFibotrail Timeline #9 2/4\n\nFibotrail Stamps #9`,
+      `Fibotrail #${puzzleNumber(localDate())} · 2 of 3 games\n\nFibotrail Timeline #9 2/4\n\nFibotrail Pairs #9`,
     );
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
@@ -196,9 +171,9 @@ describe('the next game', () => {
   });
 
   it('is the first unplayed game in Games screen order, skipping the current one', () => {
-    const entries = [entry('stamps', false), entry('timeline', false), entry('slide', true)];
-    expect(nextGame('timeline', entries)?.id).toBe('stamps');
-    expect(nextGame('stamps', entries)?.id).toBe('timeline');
+    const entries = [entry('pairs', false), entry('timeline', false), entry('slide', true)];
+    expect(nextGame('timeline', entries)?.id).toBe('pairs');
+    expect(nextGame('pairs', entries)?.id).toBe('timeline');
   });
 
   it('skips games the web registry doesn’t list, and is null when none is left', () => {

@@ -33,6 +33,10 @@ results of the accessibility checklist are also still unrecorded.
 
 ## Completed
 
+- [#241](https://github.com/bradreimer/fibotrail/issues/241) **Pairs replaces Stamps**
+  ([spec](specs/pairs-game.md)): 12 cards face down, two photos from each of six trips, ending in an
+  album. Stamps and the timed-game stats are removed; stored results stay. Checked in tests and in
+  Chromium with stand-in photos, not yet on a phone.
 - [#237](https://github.com/bradreimer/fibotrail/issues/237) **The MCP server speaks revision
   2026-07-28** ([spec](specs/mcp-server.md#protocol-versions)). A modern client needs no
   `initialize`: each request names its version in `_meta`, and the `MCP-Protocol-Version`,
@@ -152,18 +156,18 @@ results of the accessibility checklist are also still unrecorded.
   today ✨". A lost game counts as played, and only games both registries list count. Web only.
   Checked in tests and in Chromium with iPhone 13 emulation, light and dark.
 - [#233](https://github.com/bradreimer/fibotrail/issues/233) A **Stamps** hint dims the rest of
-  the board for 1.5 s ([spec](specs/stamps-game.md#playing)), so your eye goes to the hint cell:
+  the board for 1.5 s (spec since removed), so your eye goes to the hint cell:
   600 ms held, then a 900 ms fade, with no fade under reduce motion. A tap, drag, arrow key, Undo,
   or new hint ends it at once. Web only. Checked in tests and in Chromium, light and dark, not yet
   on a phone.
 - [#231](https://github.com/bradreimer/fibotrail/issues/231) **Stamps** cells are easier to see
-  ([spec](specs/stamps-game.md#playing)). A tap now rings the selected cell, not only keyboard
+  (spec since removed). A tap now rings the selected cell, not only keyboard
   focus. The selected and hint rings are two-tone, wider than the region borders, and reach 3:1 on
   all 8 region colors in both modes. The hint cell shows its answer faintly, and the hint line
   names the cell, such as "Stamp in row 3, column 5: …". Web only. Checked in tests and in
   Chromium, light and dark, not yet on a phone.
 - [#191](https://github.com/bradreimer/fibotrail/issues/191) A **Stamps** game
-  ([spec](specs/stamps-game.md)), in 0.8.0: a daily logic puzzle where each region is one of
+  (spec since removed), in 0.8.0: a daily logic puzzle where each region is one of
   your trips. Place one stamp in each row, column, and trip, with no two touching. The board is
   6 by 6 on Monday and Tuesday, 7 by 7 from Wednesday to Friday, and 8 by 8 on the weekend, or
   smaller with fewer trips. A generator repairs random regions until there's one solution, then
@@ -171,7 +175,7 @@ results of the accessibility checklist are also still unrecorded.
   365 seeded days per size, every board passed, at most 200 attempts each. Tap, drag, Auto-✕,
   undo, a clock that pauses in the background, and resume the same day. The end is a passport page
   of the stamped photos. `game_result` gains a `seconds` column, and timed games show best and
-  average times ([games spec](specs/games.md#timed-games)). Checked in tests and in Chromium with
+  average times (since removed). Checked in tests and in Chromium with
   iPhone 13 emulation, not yet on a phone or the maintainer's library.
 - [#189](https://github.com/bradreimer/fibotrail/issues/189) A **Fetch** game
   ([spec](specs/fetch-game.md)), an experiment in 0.8.0. A schnauzer flies one of your trips:

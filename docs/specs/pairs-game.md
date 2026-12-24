@@ -4,10 +4,11 @@ Tracking issue: [#241](https://github.com/bradreimer/fibotrail/issues/241).
 
 ## Purpose
 
-Pairs is a daily game on the [Games tab](games.md) that replaces [Stamps](stamps-game.md). Twelve
+Pairs is a daily game on the [Games tab](games.md). It replaced Stamps
+([#191](https://github.com/bradreimer/fibotrail/issues/191)), a logic puzzle that showed photos only
+faintly. Twelve
 photos lie face down, two from each of six trips. You turn over two at a time to find the two from
-the same trip. Stamps shows photos faintly behind a logic grid. In Pairs, the photos are the game,
-and it ends on an album of all twelve.
+the same trip. The photos are the game, and it ends on an album of all twelve.
 
 Think of the card game Concentration, dealt from your own shoebox of prints.
 
@@ -101,15 +102,8 @@ trip, so that my pictures are the main thing on the screen.
 
 ### Stats
 
-- Pairs shows Played, Current streak, and Best streak. Since a deal always ends solved, it shows no
-  Win % and no "Tries to win" bars.
-
-### Replacing Stamps
-
-- The same change removes the Stamps folders, registry lines, tests, and spec.
-- Stamps is the only timed game, so best and average time go too, along with
-  [Timed games](games.md#timed-games) in the games spec.
-- The `seconds` column and stored Stamps results stay. They're small and harmless.
+- Pairs shows the same stats as Slide: Played, Win %, Current streak, and Best streak. A deal is
+  always one try, so it shows no "Tries to win" bars.
 
 ## Acceptance criteria
 

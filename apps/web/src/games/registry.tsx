@@ -82,15 +82,14 @@ export const GAMES: readonly GameModule[] = [
     Component: lazy(() => import('./fetch/FetchGame')),
   },
   {
-    id: 'stamps',
+    id: 'pairs',
     icon: (
       <Icon>
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M9 3v6H3M15 21v-6h6" />
-        <circle cx="15.5" cy="8.5" r="2.5" />
+        <rect x="3" y="7" width="11" height="14" rx="2" />
+        <path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
       </Icon>
     ),
-    Component: lazy(() => import('./stamps/StampsGame')),
+    Component: lazy(() => import('./pairs/PairsGame')),
   },
 ];
 

@@ -166,7 +166,7 @@ describe('the Fetch game', () => {
     const { container } = renderGame();
 
     expect(await screen.findByText('Finished on run 2, with 2 of 8 treats.')).toBeInTheDocument();
-    // Pin comes before Fetch on the Games screen, so it's next though Stamps is unplayed too.
+    // Pin comes before Fetch on the Games screen, so it's next though Pairs is unplayed too.
     expect(await screen.findByRole('link', { name: 'Next game: Pin →' })).toHaveAttribute(
       'href',
       '/games/pin',
